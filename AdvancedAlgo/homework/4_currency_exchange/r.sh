@@ -2,4 +2,10 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-latexmk -pdf -interaction=nonstopmode -halt-on-error "${1:-4_currency_exchange.tex}"
+watch_options=()
+if [[ "${1:-}" == "--watch" ]]; then
+    watch_options=(-pvc -view=none)
+    shift
+fi
+
+exec latexmk -pdf -interaction=nonstopmode -halt-on-error "${watch_options[@]}" "${1:-4_currency_exchange.tex}"

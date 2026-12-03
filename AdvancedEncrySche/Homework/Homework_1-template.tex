@@ -6,6 +6,9 @@
 \usepackage{framed}
 \usepackage{float}
 \usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 % some definitions
 \mathchardef\mhyphen="2D % Define a "math hyphen"
 \newcommand{\Gen}{\mathrm{Gen}}
@@ -26,14 +29,20 @@
 \newcommand{\Zp}{\mathbb{Z}_p}
 \newcommand{\M}{\mathcal{M}}
 \renewcommand{\L}{\mathcal{L}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\A}{\mathcal{A}}
+\renewcommand{\S}{\mathcal{S}}
+\newcommand{\Adv}{\mathrm{Adv}}
+\newcommand{\ZK}{\mathrm{ZK}}
+\newcommand{\ExpReal}{\mathrm{ExpReal}}
+\newcommand{\ExpIdeal}{\mathrm{ExpIdeal}}
 \newcommand{\geng}{\langle g \rangle}
 \renewcommand{\exp}[1]{#1\,\mathrm{exp}}
 \newcommand{\cost}[2]{\underbrace{#1}_{\exp{#2}}}
 \newenvironment{algsteps}
   {\begin{itemize}[label={},leftmargin=1.5em,topsep=3pt,itemsep=4pt,parsep=0pt]}
   {\end{itemize}}
-
-
+  
 \setlength{\parindent}{0pt}
 
 \begin{document}
@@ -229,7 +238,7 @@ For:
 
 $\L_{\nye} = \{(pk_0,pk_1,c_0,c_1):\exists m\in\M, r_0,r_1 \in \Zp, c_0=\Enc_E(pk_0,m;r_0) \land c_1=\Enc_E(pk_1,m;r_1)\}$
 
-In NY and for INC-CCA2 we need completeness, zero-knowledge, simulation soundness.
+In NY and for IND-CCA2 we need completeness, zero-knowledge, simulation soundness.
 
 In the lecture we had the definitions below for NIZK properties but they are with a crs.
 
@@ -237,6 +246,8 @@ In the lecture we had the definitions below for NIZK properties but they are wit
 \includegraphics[width=0.75\linewidth]{nizk-completeness.png}
 \includegraphics[width=0.75\linewidth]{nizk-zero-knowledge.png}
 \includegraphics[width=0.75\linewidth]{nizk-simulation-soundness.png}
+\includegraphics[width=0.70\linewidth]{nizk-fiat-shamir-hint.png}\\*
+Hint from Lecture 3, slide 27.
 \end{center}
 
 \begin{minipage}{\linewidth}
@@ -245,28 +256,222 @@ Now we give the $\NIZK_{\L_{\nye}}$.
 \begin{framed}
 $x=(pk_0,pk_1,c_0,c_1)$, $c_0=(c_{00},c_{01})$, $c_1=(c_{10},c_{11})$, $w=(m,r_0,r_1)$.
 
-$H:\{0,1\}^*\to\Zp$ is a random oracle; its inputs use canonical, unambiguous encodings.
+$H:\G^9\to\Zp$ is a random oracle on the six group elements of $x$ followed by $A_0,A_1,A_2$.
 
-$\Prove^H(x,w):$
+$\Prove^H(x,w):$ \hfill $sk = (w, a_0, a_1)$, \quad Cost $\exp{4} + 1\,\mathrm{RO}$
 \begin{algsteps}
   \item $a_0,a_1\sampl\Zp$
-  \item $A_0:=g^{a_0}$, $A_1:=g^{a_1}$, $A_2:=\frac{pk_0^{a_0}}{pk_1^{a_1}}$
-  \item $e:=H(x,A_0,A_1,A_2)$
+  \item $A_0:=\cost{g^{a_0}}{1}$, $A_1:=\cost{g^{a_1}}{1}$, $A_2:=\cost{\frac{pk_0^{a_0}}{pk_1^{a_1}}}{2}$
+  \item $e:=\underbrace{H(x,A_0,A_1,A_2)}_{1\,\mathrm{RO}}$
   \item $z_0:=a_0+er_0\pmod p$, $z_1:=a_1+er_1\pmod p$
   \item return $\pi:=(A_0,A_1,A_2,z_0,z_1)$
 \end{algsteps}
 
-$\Vfy^H(x,\pi):$
+$\Vfy^H(x,\pi):$ \hfill Cost $\exp{7} + 1\,\mathrm{RO}$
 \begin{algsteps}
-  \item parse $\pi=(A_0,A_1,A_2,z_0,z_1)$; reject malformed inputs or noncanonical encodings.
-  \item check that all public-key, ciphertext, and commitment components are in $\G$, and $z_0,z_1\in\Zp$; otherwise return $0$.
-  \item $D:=\frac{c_{01}}{c_{11}}$, $e:=H(x,A_0,A_1,A_2)$
-  \item return $1$ if all three equations hold; otherwise return $0$:
-
-  $g^{z_0}=A_0c_{00}^{e},\quad g^{z_1}=A_1c_{10}^{e},\quad \frac{pk_0^{z_0}}{pk_1^{z_1}}=A_2D^{e}.$
+  \item Parse $x,\pi$. Return $0$ if parsing fails.
+  \item $D:=\frac{c_{01}}{c_{11}}$, $e:=\underbrace{H(x,A_0,A_1,A_2)}_{1\,\mathrm{RO}}$
+  \item If $\cost{g^{z_0}}{1}=A_0\cost{c_{00}^{e}}{1} \land \cost{g^{z_1}}{1}=A_1\cost{c_{10}^{e}}{1}
+  \land \cost{\frac{pk_0^{z_0}}{pk_1^{z_1}}}{2}=A_2\cost{D^{e}}{1}$ then return $1$ else return $0$.
 \end{algsteps}
 \end{framed}
+
+Here, parsing $x,\pi$ means checking that
+$x\in\G\times\G\times\G^2\times\G^2 \land \pi\in\G^3\times\Zp^2$.
+Compared to the NIZK in Exercise~1, this construction is both faster and more compact because proving takes $\exp{4}$ (vs.\ $\exp{5}$), verification takes $\exp{7}$ (vs.\ $\exp{10}$), with one oracle query each, and the proof size drops from $5\G+5\Zp$ ($320$ bytes) to $3\G+2\Zp$ ($160$ bytes).
 \end{minipage}
+
+\textbf{Completeness.}
+Here compared to the definition in the lecture we don't have a crs, but still the main idea of completeness is that $\forall (x,w) \in \R_{\nye}$, $\Pr[\Vfy^H(x,\Prove^H(x,w))=1]=1$. To see this we just have to plug things in. Since $(x,w) \in \R_{\nye}$, from ElGamal we have $c_{00}=g^{r_0}$, $c_{01}=m\cdot pk_0^{r_0}$, $c_{10}=g^{r_1}$, and $c_{11}=m\cdot pk_1^{r_1}$, which gives $D = \frac{c_{01}}{c_{11}} = \frac{m\cdot pk_0^{r_0}}{m\cdot pk_1^{r_1}} = \frac{pk_0^{r_0}}{pk_1^{r_1}}$. Parsing succeeds by construction and $\Vfy^H$ computes the same $e=H(x,A_0,A_1,A_2)$. Substituting $z_0 = a_0 + e r_0 \pmod p$ and $z_1 = a_1 + e r_1 \pmod p$ (using that $\G$ has order $p$):
+\begin{align*}
+  g^{z_0} &= g^{a_0 + e r_0} = g^{a_0}(g^{r_0})^e = A_0 c_{00}^e, \\
+  g^{z_1} &= g^{a_1 + e r_1} = g^{a_1}(g^{r_1})^e = A_1 c_{10}^e, \\
+  \frac{pk_0^{z_0}}{pk_1^{z_1}} &= \frac{pk_0^{a_0 + e r_0}}{pk_1^{a_1 + e r_1}}
+  = \frac{pk_0^{a_0}}{pk_1^{a_1}}\left(\frac{pk_0^{r_0}}{pk_1^{r_1}}\right)^e
+  = A_2 D^e.
+\end{align*}
+All three checks hold for $\pi \gets \Prove^H(x,w)$, so $\Pr[\Vfy^H(x,\Prove^H(x,w))=1]=1$.
+
+\textbf{Zero-Knowledge.}
+In the lecture the simulator for zero-knowledge needed a trapdoor to actually fake a proof, but here we don't have a trapdoor. Instead we can make use of the random oracle by letting the simulator control it. Still, the simulator must generate $\pi := (A_0, A_1, A_2, z_0, z_1)$ without the witness $w$. It does this by sampling $e, z_0, z_1 \sampl \Zp$ first and generating $A_0, A_1, A_2$ backwards (with $D := \frac{c_{01}}{c_{11}}$): $A_0 := \frac{g^{z_0}}{c_{00}^e}$, $A_1 := \frac{g^{z_1}}{c_{10}^e}$, $A_2 := \frac{pk_0^{z_0}}{pk_1^{z_1} D^e}$, and then setting $H(x, A_0, A_1, A_2) := e$.
+
+%This drawing here I generated with AI I might as well not put it but I really like it
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{$\ExpReal^{\ZK}_{\A}(\secpar)$}\\[0.3em]
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\scriptsize,
+  >={Straight Barb[length=4pt]},
+  arr/.style={->, semithick},
+  harr/.style={->, semithick, black!50},
+  comp/.style={anchor=east, align=right, inner sep=1pt},
+  compN/.style={anchor=north east, align=right, inner sep=1pt}
+]
+  % Vertical dashed lines
+  \draw[dashed, semithick] (0,0) -- (0,-7.5);
+  \draw[dashed, semithick, black!50] (2.1,0) -- (2.1,-7.5);
+  \draw[dashed, semithick] (3.45,0) -- (3.45,-7.5);
+  \node[above] at (0,0) {$\mathrm{Chal}^{\mathrm{ZK\mhyphen Real}}$\strut};
+  \node[above, text=black!65] at (2.1,0) {$H$\strut};
+  \node[above] at (3.45,0) {$\A$\strut};
+
+  % Init (oracle H in the middle)
+  \node[fill=white, inner sep=1.5pt, text=black!65, align=center] at (2.1,-0.45) {$T:=\emptyset$};
+
+  % Phase 0 H queries (A <-> H)
+  \draw[harr] (3.35,-0.95) -- node[above, sloped, pos=0.5] {$q$} (2.2,-1.1);
+  \draw[harr] (2.2,-1.5) -- node[above, sloped, pos=0.5] {$T[q]$} (3.35,-1.65);
+
+  % (x, w)
+  \draw[arr] (3.35,-2.1) -- node[above, sloped, pos=0.22] {$(x,w)$} (0.1,-2.25);
+  \node[comp] at (-0.15,-2.55) {if $(x,w)\notin\R_{\nye}$: return $0$};
+
+  % Honest Prover queries H in the middle
+  \node[comp] at (-0.15,-3.35) {$\pi\gets\Prove^H(x,w)$};
+  \draw[harr] (0.1,-3.6) -- node[above, sloped, pos=0.5] {$(x,A_0,A_1,A_2)$} (2.0,-3.75);
+  \draw[harr] (2.0,-4.2) -- node[above, sloped, pos=0.5] {$e$} (0.1,-4.35);
+
+  % Send pi
+  \draw[arr] (0.1,-5.55) -- node[above, sloped, pos=0.8] {$\pi$} (3.35,-5.7);
+
+  % Phase 1 H queries (A <-> H)
+  \draw[harr] (3.35,-6.15) -- node[above, sloped, pos=0.5] {$q$} (2.2,-6.3);
+  \draw[harr] (2.2,-6.7) -- node[above, sloped, pos=0.5] {$T[q]$} (3.35,-6.85);
+
+  % Output bit
+  \draw[arr] (3.35,-7.25) -- node[above, sloped, pos=0.2] {$b^*$} (0.1,-7.4);
+  \node[below] at (0,-7.5) {output $b^*$\strut};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{$\ExpIdeal^{\ZK}_{\A}(\secpar)$}\\[0.3em]
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\scriptsize,
+  >={Straight Barb[length=4pt]},
+  arr/.style={->, semithick},
+  harr/.style={->, semithick, black!50},
+  comp/.style={anchor=east, align=right, inner sep=1pt},
+  compN/.style={anchor=north east, align=right, inner sep=1pt}
+]
+  % Vertical dashed lines
+  \draw[dashed, semithick] (0,0) -- (0,-7.5);
+  \draw[dashed, semithick] (2.1,0) -- (2.1,-7.5);
+  \node[above] at (0,0) {$\mathrm{Chal}^{\mathrm{ZK\mhyphen Ideal}}$ ($\S$)\strut};
+  \node[above] at (2.1,0) {$\A$\strut};
+
+  % Init
+  \node[comp] at (-0.15,-0.35) {$T:=\emptyset$ ($\S$ runs $H$)};
+
+  % Phase 0 H queries
+  \draw[harr] (2.0,-0.85) -- node[above, sloped, pos=0.5] {$q$} (0.1,-1.0);
+  \node[comp, text=black!50] at (-0.15,-1.25) {if $q\notin T$: $T[q]\sampl\Zp$};
+  \draw[harr] (0.1,-1.45) -- node[above, sloped, pos=0.5] {$T[q]$} (2.0,-1.6);
+
+  % (x, w)
+  \draw[arr] (2.0,-2.1) -- node[above, sloped, pos=0.5] {$(x,w)$} (0.1,-2.25);
+  \node[comp] at (-0.15,-2.55) {if $(x,w)\notin\R_{\nye}$: return $0$};
+
+  % Simulator (no w)
+  \node[compN] at (-0.15,-2.85) {%
+    $\S(x)$ (ignores $w$):\\[1pt]
+    $e,z_0,z_1\sampl\Zp$, $D:=c_{01}/c_{11}$\\
+    $A_0:=g^{z_0}/c_{00}^e,\;A_1:=g^{z_1}/c_{10}^e$\\
+    $A_2:=pk_0^{z_0}/(pk_1^{z_1}D^e)$\\
+    \textcolor{red!70!black}{if $(x,A_0,A_1,A_2)\in T$: abort}\\
+    \textcolor{red!70!black}{$T[x,A_0,A_1,A_2]:=e$}\\
+    $\pi:=(A_0,A_1,A_2,z_0,z_1)$
+  };
+
+  % Send pi
+  \draw[arr] (0.1,-5.55) -- node[above, sloped, pos=0.5] {$\pi$} (2.0,-5.7);
+
+  % Phase 1 H queries
+  \draw[harr] (2.0,-6.15) -- node[above, sloped, pos=0.5] {$q$} (0.1,-6.3);
+  \draw[harr] (0.1,-6.7) -- node[above, sloped, pos=0.5] {$T[q]$} (2.0,-6.85);
+
+  % Output bit
+  \draw[arr] (2.0,-7.25) -- node[above, sloped, pos=0.5] {$b^*$} (0.1,-7.4);
+  \node[below] at (0,-7.5) {output $b^*$\strut};
+\end{tikzpicture}
+\end{minipage}
+\caption[Comparison of the real and ideal zero-knowledge games in the ROM]{Comparison of the real and ideal zero-knowledge games in the ROM.\protect\footnotemark}
+\end{figure}
+\footnotetext{Diagram generated by AI using human guidance on what to draw.}
+
+Now we have to show that $\Adv^{\ZK}_{\NIZK,\A}(\secpar) := \left|\Pr[\ExpReal^{\ZK}_{\A}(\secpar)=1] - \Pr[\ExpIdeal^{\ZK}_{\A}(\secpar)=1]\right|$ is negligible, in other words $\A$ cannot differentiate between the two games. $\A$ cannot differentiate whether the challenger controls the oracle or not (except if an already existing entry in $T$ would be overwritten, in which case the simulator aborts). When the simulator does not abort, $\pi=(A_0,A_1,A_2,z_0,z_1)$ has the exact same distribution in both games: in $\ExpReal$, $e$ is uniform in $\Zp$ and the uniform masks $a_0,a_1\sampl\Zp$ make $z_0=a_0+er_0\pmod p$ and $z_1=a_1+er_1\pmod p$ uniform and independent of $e$, fixing $A_0,A_1,A_2$ via the verification equations; in $\ExpIdeal$, $(e,z_0,z_1)$ is sampled uniformly from $\Zp^3$ and $A_0,A_1,A_2$ are computed by those same equations.
+
+So, like we already saw many times in the lecture, the two games are identical until the bad event that $\S$ aborts. That only happens if, among the $q_H=\mathrm{poly}(\secpar)$ queries made before sending $(x,w)$, $\A$ already queried the exact tuple $(x,A_0,A_1,A_2)$. Even though $\A$ chose $x$ itself, $z_0,z_1\sampl\Zp$ are fresh and uniform, so $(A_0,A_1)=(g^{z_0}/c_{00}^e,\, g^{z_1}/c_{10}^e)$ is uniformly random in $\G\times\G$ of size $p^2$ (note that $A_2 = A_0^{sk_0}/A_1^{sk_1}$ is already determined by $x, A_0, A_1$). Thus each prior query collides with probability at most $1/p^2$, giving $\Adv^{\ZK}_{\NIZK,\A}(\secpar) \le \Pr[\text{abort}] \le \frac{q_H}{p^2}$, which is negligible.
+
+\textbf{Simulation Soundness.}
+This means that even after seeing one simulated proof $(x^*, \pi^*)$ (for any $x^*$, even a false one), $\A$ still cannot produce a different pair $(x, \pi) \neq (x^*, \pi^*)$ for a false statement $x \notin \L_{\nye}$ that passes verification. In other words, the probability of winning the simulation-soundness game below is negligible.
+
+% Generated this image also with AI it help the explanation a lot
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\scriptsize,
+  >={Straight Barb[length=4pt]},
+  arr/.style={->, semithick},
+  harr/.style={->, semithick, black!50},
+  comp/.style={anchor=east, align=right, inner sep=1pt},
+  compN/.style={anchor=north east, align=right, inner sep=1pt}
+]
+  % Vertical dashed lines
+  \draw[dashed, semithick] (0,0) -- (0,-7.4);
+  \draw[dashed, semithick] (2.4,0) -- (2.4,-7.4);
+  \node[above] at (0,0) {$\mathrm{Chal}^{\mathrm{sim\mhyphen sound}}$ ($\S$)\strut};
+  \node[above] at (2.4,0) {$\A$\strut};
+
+  % Init
+  \node[comp] at (-0.15,-0.35) {$T:=\emptyset$ ($\S$ runs $H$)};
+
+  % Phase 0 H queries
+  \draw[harr] (2.3,-0.85) -- node[above, sloped, pos=0.5] {$q$} (0.1,-1.0);
+  \node[comp, text=black!50] at (-0.15,-1.25) {if $q\notin T$: $T[q]\sampl\Zp$};
+  \draw[harr] (0.1,-1.45) -- node[above, sloped, pos=0.5] {$T[q]$} (2.3,-1.6);
+
+  % x*
+  \draw[arr] (2.3,-2.1) -- node[above, sloped, pos=0.5] {$x^*$} (0.1,-2.25);
+  \node[anchor=west, text=black!55] at (2.55,-2.15) {(any $x^*$, possibly $x^*\notin\L_{\nye}$)};
+
+  % Simulator runs S(x*)
+  \node[compN] at (-0.15,-2.5) {%
+    $\S(x^*)$:\\[1pt]
+    $e^*,z_0^*,z_1^*\sampl\Zp$, $D^*:=c_{01}^*/c_{11}^*$\\
+    $A_0^*:=g^{z_0^*}/(c_{00}^*)^{e^*},\;A_1^*:=g^{z_1^*}/(c_{10}^*)^{e^*}$\\
+    $A_2^*:=(pk_0^*)^{z_0^*}/((pk_1^*)^{z_1^*}(D^*)^{e^*})$\\
+    \textcolor{red!70!black}{if $(x^*,A_0^*,A_1^*,A_2^*)\in T$: abort}\\
+    \textcolor{red!70!black}{$T[x^*,A_0^*,A_1^*,A_2^*]:=e^*$}\\
+    $\pi^*:=(A_0^*,A_1^*,A_2^*,z_0^*,z_1^*)$
+  };
+
+  % Send pi*
+  \draw[arr] (0.1,-5.3) -- node[above, sloped, pos=0.5] {$\pi^*$} (2.3,-5.45);
+
+  % Phase 1 H queries
+  \draw[harr] (2.3,-5.95) -- node[above, sloped, pos=0.5] {$q$} (0.1,-6.1);
+  \draw[harr] (0.1,-6.5) -- node[above, sloped, pos=0.5] {$T[q]$} (2.3,-6.65);
+
+  % Forgery (x, pi)
+  \draw[arr] (2.3,-7.1) -- node[above, sloped, pos=0.5] {$(x,\pi)$} (0.1,-7.25);
+
+  % Winning condition
+  \node[below] at (1.2,-7.5) {win iff $\Vfy^H(x,\pi)=1 \;\land\; x\notin\L_{\nye} \;\land\; (x,\pi)\neq(x^*,\pi^*)$};
+\end{tikzpicture}
+\caption[One-time simulation soundness game in the ROM]{One-time simulation soundness game in the ROM.\protect\footnotemark}
+\end{figure}
+\footnotetext{Diagram generated by AI using human guidance on what to draw.}
+
+Now we have two cases for the oracle input $(x, A_0, A_1, A_2)$ checked by $\Vfy^H(x, \pi)$.
+In the first case, $(x, A_0, A_1, A_2) = (x^*, A_0^*, A_1^*, A_2^*)$ (reusing the entry set by $\S$). Then $x = x^*$, $A_i = A_i^*$, and $e = e^*$, which means $g^{z_0} = A_0^*(c_{00}^*)^{e^*} = g^{z_0^*}$ and $g^{z_1} = A_1^*(c_{10}^*)^{e^*} = g^{z_1^*}$. Because $g$ is a generator of the prime-order group $\G$, the exponents mod $p$ are unique, so $z_0 = z_0^*$ and $z_1 = z_1^*$. This implies $(x, \pi) = (x^*, \pi^*)$, which violates the winning condition, so $\A$ wins with probability $0$ in this case.
+
+In the second case, $(x, A_0, A_1, A_2) \neq (x^*, A_0^*, A_1^*, A_2^*)$, which was never set by $\S$. Thus $e = H(x, A_0, A_1, A_2)$ is a fresh uniform scalar in $\Zp$. Since $x \notin \L_{\nye}$, for any fixed $(x, A_0, A_1, A_2)$ there is at most one $e \in \Zp$ with valid $(z_0, z_1)$. If two distinct challenges $e \neq e'$ both passed with $(z_0, z_1)$ and $(z_0', z_1')$, dividing the three verification equations gives $g^{z_0 - z_0'} = c_{00}^{e - e'}$, $g^{z_1 - z_1'} = c_{10}^{e - e'}$, and $pk_0^{z_0 - z_0'}/pk_1^{z_1 - z_1'} = D^{e - e'}$. Defining $r_0 := (z_0 - z_0')(e - e')^{-1} \bmod p$, $r_1 := (z_1 - z_1')(e - e')^{-1} \bmod p$, and $m := c_{01}/pk_0^{r_0}$ yields a valid witness $w = (m, r_0, r_1)$ with $c_0 = \Enc_E(pk_0, m; r_0)$ and $c_1 = \Enc_E(pk_1, m; r_1)$, contradicting $x \notin \L_{\nye}$. Hence each unset query succeeds with probability at most $1/p$. Across $q_H = \mathrm{poly}(\secpar)$ queries (plus $1$ query by $\Vfy^H$), by a union bound we get $\Adv^{\mathrm{sim\mhyphen sound}}_{\NIZK, \A}(\secpar) \le \frac{q_H + 1}{p}$, which is negligible.
 
 \section*{Exercise 3: Fujisaki--Okamoto transformed ElGamal variant (option B)}
 \begin{enumerate}
@@ -297,6 +502,27 @@ $\Vfy^H(x,\pi):$
 Comparison results: ...
 \end{enumerate}
 
+\clearpage
+\appendix
+\section{An even more compact NIZK}
 
+Compute $e,z_0,z_1$ as in Exercise~2 and return
+$\pi:=(e,z_0,z_1)\in\Zp^3$.
+
+\begin{framed}
+$\Vfy^H(x,\pi):$
+\begin{algsteps}
+  \item Parse $x,\pi$. Return $0$ if parsing fails.
+  \item $D:=\frac{c_{01}}{c_{11}}$, $A_0:=\frac{g^{z_0}}{c_{00}^{e}}$, $A_1:=\frac{g^{z_1}}{c_{10}^{e}}$,
+  $A_2:=\frac{pk_0^{z_0}}{pk_1^{z_1}D^{e}}$
+  \item If $H(x,A_0,A_1,A_2)=e$ then return $1$ else return $0$.
+\end{algsteps}
+\end{framed}
+
+The proof has size $3\cdot32=96$ bytes. Proving uses $4$ exponentiations and
+verification uses $7$, with one oracle query each.
+
+We use the construction from Exercise~2 because it is simpler to reason about
+and its properties are easier to prove directly.
 
 \end{document}

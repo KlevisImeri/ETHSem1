@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,backgrounds,fit}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\eqtag}[2]{\text{\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:#1}{}}}\ensuremath{(#2)}}
+\newcommand{\eqreflink}[2]{\hyperlink{eq:#1}{\ensuremath{(#2)}}}
+
+\title{\huge Finding a network's weakest cut}
+\author{\normalsize Klevis Imeri}
+\date{\normalsize November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Solution 1}\\[0.3em]
+Initially every edge $e\in E$ has relative load $\ell(e)=0$, and the algorithm terminates as soon as some edge reaches $\ell(e)\ge H$. In each iteration, since $\Delta=\min_{e\in T} c(e)$, every edge $e\in T$ has its relative load increased by $\Delta/c(e)\in(0,1]$, and at least one edge (an edge achieving the minimum capacity in $T$) has its relative load increased by exactly $1$. Hence the total relative load $\sum_{e\in E}\ell(e)$ increases by at least $1$ in every iteration.
+
+Before the final iteration, every one of the $m=|E|$ edges still has relative load strictly less than $H$, so in the worst case all $m$ edges are built up to just below $H$, which gives total relative load strictly less than $mH$ and therefore fewer than $mH$ iterations before the final one. One more iteration pushes at least one edge to $\ge H$ (while keeping every edge strictly below $H+1$) and terminates the algorithm. Thus the total number of iterations, and hence MST computations, is at most $mH+1 \le m(H+1)$. Substituting $H=\ln(2m)/\eta^2 = 9\ln(2m)/\eps^2$ yields $O(m\log(2m)/\eps^2)$ MST computations, independently of the capacities $c(e)$.\hfill$\square$
+
+\vspace{1em}
+\noindent\textbf{Solution 2}\\[0.3em]
+\noindent\textit{Feasibility.} Clearly $y_T \ge 0$ for all $T\in\calT$ (since $\Delta > 0$ and $H+1 > 0$), and at termination:\\[0.3em]
+$\displaystyle \forall\,e\in E\colon\ \sum_{T\in\calT:\,e\in T} y_T = \sum_{(T,\Delta)\in L:\,e\in T}\frac{\Delta}{H+1} = \frac{c(e)}{H+1}\,\ell(e) < c(e)$
+\hfill{\footnotesize Since $\ell(e) < H+1$ (Solution~1)}
+
+\smallskip
+\noindent\textit{Approximation guarantee.} For iteration $t\in[K]$ (with output $(T_t,\Delta_t)$ and weights $w^{(t)}(e)$):\\[0.3em]
+$\displaystyle \Phi^{(t)} := \sum_{e\in E} w^{(t)}(e), \qquad p^{(t)}(e) := \frac{w^{(t)}(e)}{\Phi^{(t)}}$
+\hfill{\footnotesize $\sum_{e\in E} p^{(t)}(e) = 1$, $\Phi^{(1)} = m$}\\[0.4em]
+$\displaystyle g^{(t)}(e) := \begin{cases} \Delta_t/c(e) & \text{if } e\in T_t, \\ 0 & \text{otherwise} \end{cases}$
+\hfill{\footnotesize $g^{(t)}(e)\in[0,1]$ since $\Delta_t = \min_{e'\in T_t} c(e')$}\\[0.5em]
+As in the lecture, using the tighter bound $e^{\eta z} \le 1 + \frac{\eta z}{1-\eta}$ (valid for $z = g^{(t)}(e)\in[0,1]$ and $\eta=\eps/3\in(0,1/6)$):\\[0.3em]
+$\displaystyle \Phi^{(t+1)} = \sum_{e\in E} w^{(t)}(e)\,e^{\eta g^{(t)}(e)} \le \sum_{e\in E} w^{(t)}(e)\!\left(1 + \frac{\eta}{1-\eta}\,g^{(t)}(e)\right)$
+\hfill{\footnotesize Given inequality}\\[0.4em]
+$\displaystyle \phantom{\Phi^{(t+1)}} = \Phi^{(t)}\!\left(1 + \frac{\eta}{1-\eta}\,\langle p^{(t)}, g^{(t)}\rangle\right) \le \Phi^{(t)}\exp\!\left(\frac{\eta}{1-\eta}\,\langle p^{(t)}, g^{(t)}\rangle\right)$
+\hfill{\footnotesize $1+u \le e^u$}\\[0.5em]
+$\displaystyle \langle p^{(t)}, g^{(t)}\rangle = \Delta_t \sum_{e\in T_t}\frac{p^{(t)}(e)}{c(e)}$
+\hfill{\footnotesize Definition of $g^{(t)}$}\\[0.5em]
+Let $x^\star$ be an optimal fractional spanning tree packing ($\sum_{T\in\calT} x_T^\star = \tau > 0$, since $G$ is connected with $c(e)>0$). Under edge costs $p^{(t)}(e)/c(e)$, the total cost of the packing $x^\star$ is at most $1$:\\[0.3em]
+$\displaystyle \sum_{T\in\calT} x_T^\star\!\left(\sum_{e\in T}\frac{p^{(t)}(e)}{c(e)}\right) = \sum_{T\in\calT}\sum_{e\in E}\begin{cases} x_T^\star\,\frac{p^{(t)}(e)}{c(e)} & \text{if } e\in T, \\ 0 & \text{if } e\notin T \end{cases} = \sum_{e\in E}\frac{p^{(t)}(e)}{c(e)}\sum_{T\ni e} x_T^\star$
+\hfill{\footnotesize Swap sums over $\calT$ and $E$}\\[0.4em]
+$\displaystyle \phantom{\sum_{T\in\calT} x_T^\star\!\left(\sum_{e\in T}\frac{p^{(t)}(e)}{c(e)}\right)} \le \sum_{e\in E}\frac{p^{(t)}(e)}{c(e)}\cdot c(e) = \sum_{e\in E} p^{(t)}(e) = 1$
+\hfill{\footnotesize $\sum_{T\ni e} x_T^\star \le c(e)$ and $\sum_e p^{(t)}(e)=1$}\\[0.5em]
+Since the tree weights $x_T^\star$ sum to $\tau$ while their total cost is at most $1$, the weighted average tree cost in $x^\star$ is at most $1/\tau$ (so some tree has cost $\le 1/\tau$). Because $T_t$ is an MST for $w^{(t)}(e)/c(e) \propto p^{(t)}(e)/c(e)$, it achieves the minimum cost:\\[0.3em]
+$\displaystyle \underbrace{\sum_{e\in T_t}\frac{p^{(t)}(e)}{c(e)}}_{\text{cost of minimum tree } T_t} \;\le\; \underbrace{\frac{1}{\tau}\sum_{T\in\calT} x_T^\star\!\left(\sum_{e\in T}\frac{p^{(t)}(e)}{c(e)}\right)}_{\text{average tree cost in } x^\star} \;\le\; \frac{1}{\tau}$
+\hfill{\footnotesize MST optimality}\\[0.5em]
+$\displaystyle \implies \langle p^{(t)}, g^{(t)}\rangle = \Delta_t \sum_{e\in T_t}\frac{p^{(t)}(e)}{c(e)} \le \frac{\Delta_t}{\tau}$
+\hfill{\footnotesize Multiply by $\Delta_t$}\\[0.5em]
+At termination, some edge $e^\star$ satisfies $\ell^{(K+1)}(e^\star)\ge H$. Following the lecture's log-potential chain with $\Phi^{(1)} = m$:\\[0.3em]
+$\displaystyle \eta H \le \eta\,\ell^{(K+1)}(e^\star) = \ln\!\bigl(w^{(K+1)}(e^\star)\bigr) \le \ln\!\bigl(\Phi^{(K+1)}\bigr)$
+\hfill{\footnotesize Since $w^{(K+1)}(e^\star)\le\Phi^{(K+1)}$}\\[0.4em]
+$\displaystyle \phantom{\eta H} \le \ln\!\left(\Phi^{(1)}\exp\!\left(\frac{\eta}{1-\eta}\sum_{t=1}^{K}\langle p^{(t)}, g^{(t)}\rangle\right)\right) = \ln m + \frac{\eta}{1-\eta}\sum_{t=1}^{K}\langle p^{(t)}, g^{(t)}\rangle$
+\hfill{\footnotesize Telescope over $t=1,\dots,K$}\\[0.4em]
+$\displaystyle \phantom{\eta H} \le \ln m + \frac{\eta}{(1-\eta)\tau}\sum_{t=1}^{K}\Delta_t$
+\hfill{\footnotesize Plug in $\langle p^{(t)}, g^{(t)}\rangle \le \Delta_t/\tau$}\\[0.4em]
+$\displaystyle \implies H - \frac{\ln m}{\eta} \le \frac{1}{(1-\eta)\tau}\sum_{t=1}^{K}\Delta_t \implies \sum_{t=1}^{K}\Delta_t \ge (1-\eta)\tau\!\left(H - \frac{\ln m}{\eta}\right)$
+\hfill{\footnotesize Divide by $\eta$ and rearrange}\\[0.5em]
+Now substitute $H = \frac{\ln(2m)}{\eta^2}$ (with $m\ge 1$ and $\eta=\eps/3 < 1/6 < \ln 2$):\\[0.3em]
+$\displaystyle \frac{\ln m}{\eta} < \frac{\ln(2m)}{\eta} = \eta H \implies H - \frac{\ln m}{\eta} > (1-\eta)H$
+\hfill{\footnotesize Bounds the startup term}\\[0.4em]
+$\displaystyle \frac{1}{H} = \frac{\eta^2}{\ln(2m)} \le \frac{\eta^2}{\ln 2} < \eta \implies \frac{H}{H+1} = 1 - \frac{1}{H+1} > 1 - \frac{1}{H} > 1 - \eta$
+\hfill{\footnotesize Bounds the final $+1$ overshoot}\\[0.4em]
+$\displaystyle \implies \sum_{T\in\calT} y_T = \frac{1}{H+1}\sum_{t=1}^{K}\Delta_t > (1-\eta)^2\frac{H}{H+1}\,\tau > (1-\eta)^3\tau \ge (1-3\eta)\tau = (1-\eps)\tau$
+\hfill{\footnotesize $(1-\eta)^3\ge 1-3\eta$}\\[0.2em]
+\mbox{}\hfill$\square$
+
+\vspace{1em}
+\noindent\textbf{Solution 3}\\[0.3em]
+\textit{Upper bound.} Let $S^\star$ be a global min-cut ($c(\delta(S^\star))=\lambda$) and set $\calP^\star := \{S^\star, V\setminus S^\star\}$ ($|\calP^\star|=2$, $E(\calP^\star)=\delta(S^\star)$):\\[0.3em]
+$\displaystyle \tau = \min_{\calP:\,|\calP|\ge 2}\frac{c(E(\calP))}{|\calP|-1} \le \frac{c(E(\calP^\star))}{2-1} = c(\delta(S^\star)) = \lambda$
+\hfill{\footnotesize Nash-Williams-Tutte}\\[0.6em]
+\textit{Lower bound.} For any partition $\calP=\{P_1,\dots,P_k\}$ of $V$ with $2\le k\le n$, each $P_i$ satisfies $\emptyset\ne P_i\subsetneq V$ (so $c(\delta(P_i))\ge\lambda$) and each cross-edge in $E(\calP)$ is counted twice in $\sum_{i=1}^k c(\delta(P_i))$:\\[0.3em]
+$\displaystyle \frac{c(E(\calP))}{k-1} = \frac{1}{2(k-1)}\sum_{i=1}^{k} c(\delta(P_i)) \ge \frac{k\lambda}{2(k-1)} = \frac{\lambda}{2}\!\left(1+\frac{1}{k-1}\right) \ge \frac{\lambda}{2}\!\left(1+\frac{1}{n-1}\right)$
+\hfill{\footnotesize $k\le n$}\\[0.4em]
+Taking the minimum over all partitions $\calP$ with $|\calP|\ge 2$ yields $\frac{\lambda}{2}\!\left(1+\frac{1}{n-1}\right) \le \tau \le \lambda$.\hfill$\square$
+
+\vspace{1em}
+\noindent\textbf{Solution 4}\\[0.3em]
+For each edge $e \in \delta(S^\star)$, feasibility gives $\sum_{T \ni e} y_T \le c(e)$. Summing over all edges of the fractional trees which are in the cut $\delta(S^\star)$ gives:\\[0.3em]
+$\displaystyle \sum_{T \in L} y_T\,|T \cap \delta(S^\star)| = \sum_{e \in \delta(S^\star)} \sum_{T \ni e} y_T \le \sum_{e \in \delta(S^\star)} c(e) = \lambda$\\[0.4em]
+This also holds when summing over all spanning trees $T \in \calT$, since if $T \notin L$ then $y_T = 0$:\\[0.3em]
+$\displaystyle \sum_{T \in \calT} y_T\,|T \cap \delta(S^\star)| \le \lambda$\\[0.5em]
+Assume for contradiction that every tree $T$ in $L$ crosses $\delta(S^\star)$ at least twice ($|T \cap \delta(S^\star)| \ge 2$). Using Solutions~2 and~3, we can bound the sum from below:\\[0.3em]
+$\displaystyle \lambda \ge \sum_{T \in \calT} y_T\,|T \cap \delta(S^\star)| \ge 2\sum_{T \in \calT} y_T \ge 2(1-\eps)\tau \ge (1-\eps)\lambda\,\frac{n}{n-1}$\\[0.5em]
+Dividing by $\lambda > 0$ gives $1 \ge (1-\eps)\frac{n}{n-1} \iff \eps \ge \frac{1}{n}$. Choosing $\eps := \frac{1}{2n}$ (valid since $n \ge 2 \implies 0 < \eps \le \frac{1}{4} < \frac{1}{2}$, and $\eps = \Theta(1/n)$) gives a contradiction. Since every spanning tree is connected and crosses $\delta(S^\star)$ at least once, at least one tree $T$ in $L$ must satisfy $|T \cap \delta(S^\star)| = 1$ ($1$-respects $\delta(S^\star)$).\hfill$\square$
+
+\vspace{1em}
+\noindent\textbf{Solution 5}\\[0.3em]
+\textit{Minimum $1$-respecting cut of a spanning tree $T$ in $O(m\log n)$ time.}
+Root $T$ at an arbitrary vertex $r\in V$, and for each $v\in V\setminus\{r\}$ let $T_v$ be the subtree of $T$ rooted at $v$ and $p(v)$ its parent. A cut $\delta(S)$ satisfies $|T\cap\delta(S)|=1$ if and only if $T\cap\delta(S)=\{(p(v),v)\}$ for some $v\in V\setminus\{r\}$, in which case the two components of $T\setminus\{(p(v),v)\}$ must lie on opposite sides of the cut, so $\{S, V\setminus S\} = \{V(T_v), V\setminus V(T_v)\}$. Thus the minimum capacity of a cut $1$-respecting $T$ is $\min_{v\in V\setminus\{r\}} c(\delta(V(T_v)))$.
+
+\begin{center}
+\begin{tikzpicture}[
+  vtx/.style={circle,draw=black,fill=white,inner sep=1.6pt,minimum size=6pt,font=\footnotesize},
+  tedge/.style={line width=0.95pt,black},
+  lbl/.style={font=\scriptsize}
+]
+  % Shaded subtree region T_v (drawn first on background)
+  \draw[teal!65!black,dashed,line width=0.8pt,fill=teal!8,rounded corners=8pt]
+    (-4.85, -1.25) rectangle (1.15, 1.85);
+  \node[font=\footnotesize,teal!60!black,anchor=north west] at (-4.72, 1.78) {$V(T_v)$};
+
+  % Nodes outside T_v
+  \node[vtx] (r)  at (0.2, 3.65) {};
+  \node[vtx] (pv) at (-1.6, 2.75) {};
+  \node[vtx] (w1) at (2.15, 2.55) {};
+  \node[vtx] (x1) at (2.8, 1.45) {};
+
+  % Nodes inside T_v
+  \node[vtx] (v)  at (-1.6, 1.35) {};
+  \node[vtx] (a2) at (-2.6, 0.35) {};
+  \node[vtx] (u1) at (-0.05, 0.35) {};
+  \node[vtx] (u2) at (-3.45, -0.65) {};
+  \node[vtx] (w2) at (-1.8, -0.65) {};
+
+  % Tree edges
+  \draw[tedge] (r) -- (pv);
+  \draw[tedge] (r) -- (w1) -- (x1);
+  \draw[tedge,line width=1.4pt,teal!60!black] (pv) -- node[midway,left=2pt,lbl,teal!60!black] {$e_0$} (v);
+  \draw[tedge] (v) -- (a2);
+  \draw[tedge,line width=1.2pt,violet!80!black] (v) -- node[midway,above right=-2pt and 0pt,lbl,violet!80!black] {$e_3$} (u1);
+  \draw[tedge] (a2) -- (u2);
+  \draw[tedge] (a2) -- (w2);
+
+  % Vertex labels
+  \node[lbl,above=1pt] at (r.north) {$r = a_1$};
+  \node[lbl,left=2pt]  at (pv.west) {$p(v)$};
+  \node[lbl,right=2pt] at (w1.east) {$w_1$};
+  \node[lbl,left=2pt]  at (v.west)  {$v$};
+  \node[lbl,right=2pt] at (a2.east) {$a_2$};
+  \node[lbl,below=1pt] at (u1.south) {$u_1$};
+  \node[lbl,below=1pt] at (u2.south) {$u_2$};
+  \node[lbl,below=1pt] at (w2.south) {$w_2$};
+
+  % Cut tree edge e_0 = (p(v), v) diff annotations
+  \node[lbl,teal!60!black,right=3pt] at (pv.east) {$+c(e_0)-2c(e_0)$};
+  \node[lbl,teal!60!black,above right=-1pt and 2pt] at (v.north east) {$+c(e_0)$};
+
+  % Internal tree edge e_3 = (v, u_1) diff annotations
+  \node[lbl,violet!80!black,below=2pt] at (-1.45, 1.2) {$-c(e_3)$};
+  \node[lbl,violet!80!black,left=2pt]  at (u1.west) {$+c(e_3)$};
+
+  % Crossing non-tree edge e_1 = (u_1, w_1)
+  \draw[red!75!black,dashed,line width=0.9pt] (u1) to[bend right=14]
+    node[midway,right=2pt,lbl,red!75!black] {$e_1$} (w1);
+  \node[lbl,red!75!black,right=4pt] at (r.east) {$-2c(e_1)$};
+  \node[lbl,red!75!black,above right=-1pt and 1pt] at (w1.north east) {$+c(e_1)$};
+  \node[lbl,red!75!black,right=2pt] at (u1.east) {$+c(e_1)$};
+
+  % Internal non-tree edge e_2 = (u_2, w_2)
+  \draw[blue!75!black,dashed,line width=0.9pt] (u2) to[bend right=26]
+    node[midway,below=0pt,lbl,blue!75!black] {$e_2$} (w2);
+  \node[lbl,blue!75!black,left=2pt]  at (a2.west) {$-2c(e_2)$};
+  \node[lbl,blue!75!black,left=2pt]  at (u2.west) {$+c(e_2)$};
+  \node[lbl,blue!75!black,right=2pt] at (w2.east) {$+c(e_2)$};
+
+  % Compact legend on the right
+  \node[draw=black!25,rounded corners=4pt,fill=black!2,inner sep=6pt,anchor=west,align=left,font=\scriptsize] at (3.35, 1.45) {%
+    \textbf{Contribution to $\mathrm{cut}(v) = \sum_{x\in V(T_v)}\mathrm{diff}(x)$:}\\[3pt]
+    \tikz[baseline=-0.5ex]\draw[red!75!black,dashed,line width=0.9pt](0,0)--(0.36,0); Crossing $e_1=(u_1,w_1)$, $a_1\notin V(T_v)$:\\
+    \hspace{1.2em}only $u_1\in V(T_v) \implies \mathbf{+c(e_1)}$\\[3pt]
+    \tikz[baseline=-0.5ex]\draw[blue!75!black,dashed,line width=0.9pt](0,0)--(0.36,0); Internal $e_2=(u_2,w_2)$, $a_2\in V(T_v)$:\\
+    \hspace{1.2em}$+c+c-2c = \mathbf{0}$\\[3pt]
+    \tikz[baseline=-0.5ex]\draw[teal!60!black,line width=1.4pt](0,0)--(0.36,0); Cut tree edge $e_0=(p(v),v)$, $a=p(v)\notin V(T_v)$:\\
+    \hspace{1.2em}only $v\in V(T_v) \implies \mathbf{+c(e_0)}$\\[3pt]
+    \tikz[baseline=-0.5ex]\draw[violet!80!black,line width=1.2pt](0,0)--(0.36,0); Internal tree edge $e_3=(v,u_1)$, $a=v\in V(T_v)$:\\
+    \hspace{1.2em}$+c(e_3)+(c(e_3)-2c(e_3)) = \mathbf{0}$
+  };
+\end{tikzpicture}
+\end{center}
+
+\begin{algorithm}[H]
+\caption{$A_0(G, T)$: Minimum $1$-respecting cut of spanning tree $T$}
+\begin{algorithmic}[1]
+  \State Root $T$ at an arbitrary vertex $r\in V$ via DFS, and preprocess $T$ for LCA queries.
+  \State Initialize $\mathrm{diff}(v) \gets 0$ for all $v\in V$.
+  \For{each edge $e = (u, w)\in E$} \Comment{Both tree and non-tree edges}
+    \State $a \gets \mathrm{LCA}(u, w)$
+    \State $\mathrm{diff}(u) \gets \mathrm{diff}(u) + c(e)$,\quad $\mathrm{diff}(w) \gets \mathrm{diff}(w) + c(e)$,\quad $\mathrm{diff}(a) \gets \mathrm{diff}(a) - 2c(e)$
+  \EndFor
+  \State Run one bottom-up DFS from $r$ computing $\mathrm{cut}(v) \gets \mathrm{diff}(v) + \sum_{x\text{ child of }v} \mathrm{cut}(x)$ for all $v\in V$.
+  \State $v^\star \gets \arg\min_{v\in V\setminus\{r\}} \mathrm{cut}(v)$
+  \State \Return $(v^\star, \mathrm{cut}(v^\star))$ \Comment{Represents the cut $V(T_{v^\star})$ of capacity $\mathrm{cut}(v^\star)$}
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textit{Correctness of $A_0$.} For any $v\in V\setminus\{r\}$, consider the contribution of each edge $e=(u,w)\in E$ (with $a=\mathrm{LCA}(u,w)$) to the subtree sum $\mathrm{cut}(v) = \sum_{x\in V(T_v)} \mathrm{diff}(x)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item If $u,w\in V(T_v)$ (edge inside $T_v$): then $a\in V(T_v)$ as well, so $e$ contributes $+c(e)+c(e)-2c(e) = 0$ (including when $a=u$ or $a=w$).
+\item If $u,w\notin V(T_v)$ (edge outside $T_v$): then $a\notin V(T_v)$ (otherwise its descendants $u,w$ would be in $V(T_v)$), so $e$ contributes $0$.
+\item If exactly one of $u,w$ is in $V(T_v)$ (edge crosses $\delta(V(T_v))$): then $a$ is a common ancestor of both endpoints and hence $a\notin V(T_v)$, so only the endpoint in $V(T_v)$ is summed, contributing $+c(e)$.
+\end{itemize}
+Summing over all $e\in E$ gives $\mathrm{cut}(v) = \sum_{e\in\delta(V(T_v))} c(e) = c(\delta(V(T_v)))$ for every $v\in V\setminus\{r\}$, so $A_0(G,T)$ returns a minimum-capacity cut $1$-respecting $T$.
+
+\smallskip
+\noindent\textbf{Running time of $A_0$}\\[0.3em]
+$\displaystyle T_{A_0}(G, T)
+= \underbrace{T_{\mathrm{root}}(T)}_{O(n)}
++ \underbrace{T_{\mathrm{LCA\text{-}prep}}(T)}_{O(n\log n)}
++ \underbrace{m \cdot T_{\mathrm{LCA}}}_{O(m\log n)}
++ \underbrace{T_{\mathrm{DFS}}(T)}_{O(n)}
+= O(m\log n)$
+\hfill{\footnotesize Connected $G \implies m \ge n-1$}
+
+\begin{algorithm}[H]
+\caption{$A(G)$: Exact global minimum cut via MWU tree packing and $A_0$}
+\begin{algorithmic}[1]
+  \State Run the MWU tree-packing algorithm on $G$ with $\eps := \frac{1}{2n}$ to obtain the list $L$.
+  \State $\lambda_{\min} \gets +\infty$,\quad $(T^\star, v^\star) \gets \text{null}$
+  \For{each $(T, \Delta)\in L$}
+    \State $(v_T, \lambda_T) \gets A_0(G, T)$
+    \If{$\lambda_T < \lambda_{\min}$}
+      \State $\lambda_{\min} \gets \lambda_T$,\quad $(T^\star, v^\star) \gets (T, v_T)$
+    \EndIf
+  \EndFor
+  \State Compute $S \gets V(T^\star_{v^\star})$ via one DFS on $T^\star$.
+  \State \Return $(S, \lambda_{\min})$
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textit{Correctness of $A$.} By Solution~4, at least one tree $T$ in $L$ $1$-respects a global min-cut $\delta(S^\star)$, so going through all trees in $L$, at least one call $A_0(G,T)$ returns $\lambda_T = \lambda$. Since $A$ always takes the minimum over valid cuts, it returns an exact global min-cut $S$ with $\lambda_{\min} = \lambda$.
+
+\smallskip
+\noindent\textbf{Total running time of $A$}\\[0.3em]
+By Solution~1 with $\eps = \frac{1}{2n}$, the number of MWU iterations is $K \le m(H+1) = O(m\log(2m)/\eps^2) = O(m n^2 \log(2m))$:\\[0.4em]
+$\displaystyle T_{\mathrm{MWU}}\!\left(G, \tfrac{1}{2n}\right)
+= \underbrace{K}_{O(mn^2\log(2m))} \cdot \Big(\underbrace{T_{\mathrm{weights}}}_{O(m)} + \underbrace{T_{\mathrm{MST}}(G)}_{O(m\log n)} + \underbrace{T_{\mathrm{update}}(T)}_{O(n)}\Big)
+= O\!\left(m^2 n^2 \log(2m)\log n\right)$\\[0.5em]
+$\displaystyle T_A(G)
+= \underbrace{T_{\mathrm{MWU}}\!\left(G, \tfrac{1}{2n}\right)}_{O(m^2 n^2 \log(2m)\log n)}
++ \underbrace{K}_{O(mn^2\log(2m))} \cdot \underbrace{T_{A_0}(G, T)}_{O(m\log n)}
++ \underbrace{T_{\mathrm{DFS}}(T^\star)}_{O(n)}
+= O\!\left(m^2 n^2 \log(2m)\log n\right)$\\[0.3em]
+(For simple graphs, $m < n^2$, so $\log(2m) = O(\log n)$ and $T_A(G) = O(m^2 n^2 \log^2 n)$.)\hfill$\square$
+
+\end{document}

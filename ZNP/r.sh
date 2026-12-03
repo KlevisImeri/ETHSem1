@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compile the ZNP lecture notes.
 # Usage: ./r.sh [file.tex]      (default: notes.tex)
-#        ./r.sh --watch [file]  (recompile on every save; needs inotifywait)
+#        ./r.sh --watch [file.tex]  (recompile on save; uses latexmk)
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -17,8 +17,14 @@ if [[ "${1:-}" == "--watch" ]]; then WATCH=1; shift; fi
 TEX="${1:-notes.tex}"
 BASE="${TEX%.tex}"
 
-command -v pdflatex >/dev/null || fail "pdflatex not found"
 [[ -f "$TEX" ]] || fail "no such file: $TEX"
+
+if [[ "$WATCH" == 1 ]]; then
+  command -v latexmk >/dev/null || fail "--watch needs latexmk"
+  exec latexmk -pdf -pvc -view=none -interaction=nonstopmode -halt-on-error -file-line-error "$TEX"
+fi
+
+command -v pdflatex >/dev/null || fail "pdflatex not found"
 
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
@@ -44,11 +50,4 @@ show_errors() {
   grep -nE '^!|^[^:]+:[0-9]+:' "$LOG" | head -20 || tail -20 "$LOG"
 }
 
-if [[ "$WATCH" == 1 ]]; then
-  command -v inotifywait >/dev/null || fail "--watch needs inotifywait"
-  compile || true
-  step "Watching ${BOLD}${TEX}${RESET} for changes... (Ctrl-C to stop)"
-  while inotifywait -q -e close_write,move_self "$TEX" >/dev/null; do compile || true; done
-else
-  compile
-fi
+compile

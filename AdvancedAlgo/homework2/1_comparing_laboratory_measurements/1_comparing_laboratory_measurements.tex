@@ -1,0 +1,323 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Mhat}{\widehat{M}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\eqtag}[2]{\text{\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:#1}{}}}\ensuremath{(#2)}}
+\newcommand{\eqreflink}[2]{\hyperlink{eq:#1}{\ensuremath{(#2)}}}
+
+\title{\huge Comparing laboratory measurements}
+\author{\normalsize Klevis Imeri}
+\date{\normalsize November 23, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+$B\in\R^{D\times p}$, $C\in\R^{D\times q}$, and $D,p,q\ge 1$, $M=B^\top C$\\
+$A\in\R^{r\times D}$, $A_{ij}=\sigma_{ij}/\sqrt r$,
+$\sigma_{ij}\overset{\mathrm{iid}}{\sim}\Unif\{-1,1\}$, $\Mhat=(AB)^\top(AC)$\\
+$B,C$ are fixed before $A$ is sampled\\
+$\forall\,z\in\R^D,\quad \forall\,\eta\in(0,1):\quad
+\Pr_A\big[\bigl|\|Az\|_2^2-\|z\|_2^2\bigr|>\eta\|z\|_2^2
+\textcolor{black!20}{\bigm| B,C}\big]
+\le 2e^{-r\eta^2/128}$\hfill\eqtag{star}{*}\\
+$\|H\|_F^2=\sum_{i,j}H_{ij}^2$
+
+\begin{enumerate}[itemsep=0pt]
+\item[1.1] Show that\\
+$\forall\,B,C\enspace
+\forall\,\eps,\delta\in(0,1)\enspace
+\exists\,r\in O\bigl(\eps^{-2}\log(2pq/\delta)\bigr):\enspace
+\Pr_A\big[\|\Mhat-M\|_F\le\eps\|B\|_F\|C\|_F
+\textcolor{black!20}{\bigm| B,C}\big]
+\ge 1-\delta$
+\item[1.2] Give an explicit sufficient $r$ and compare the communication costs
+(in real numbers) of sending the original and compressed matrices\\
+Both labs use the same $A$ at zero communication cost
+\item[2] Show that\\
+$\exists\,B,C\quad \exists\,\eps,\delta\in(0,1)\quad
+\forall\,r\ge1:\qquad
+\Pr_A\big[\|\Mhat-M\|_F\le\eps\|M\|_F
+\textcolor{black!20}{\bigm| B,C}\big]
+<1-\delta$
+\end{enumerate}
+
+\noindent\textbf{Solution of 1.1}\\
+$\|\Mhat-M\|_F\le\eps\|B\|_F\|C\|_F$
+\hfill{\footnotesize For arbitrary $B,C$}\\
+$\|\Mhat-M\|_F^2\le\eps^2\|B\|_F^2\|C\|_F^2$
+\hfill{\footnotesize\shortstack[r]{Square both sides since the norms are nonnegative and $\eps>0$\\
+Working with squares avoids square roots}}\\
+$\|(AB)^\top(AC)-B^\top C\|_F^2\le\eps^2\|B\|_F^2\|C\|_F^2$
+\hfill{\footnotesize By the definitions of $\Mhat$ and $M$}\\
+$\displaystyle
+\sum_{i=1}^{p}\sum_{j=1}^{q}\big((Ab_i)^\top(Ac_j)-b_i^\top c_j\big)^2
+\le\eps^2
+\bigg(\sum_{i=1}^{p}\sum_{k=1}^{D}B_{ki}^2\bigg)
+\bigg(\sum_{j=1}^{q}\sum_{\ell=1}^{D}C_{\ell j}^2\bigg)$
+\hfill{\footnotesize\shortstack[r]{By the definition of the Frobenius norm\\
+$b_i$ and $c_j$ are columns of $B$ and $C$\\
+so $b_i,c_j\in\R^D$}}\\[0.4em]
+$\displaystyle
+\sum_{i=1}^{p}\sum_{j=1}^{q}\big((Ab_i)^\top(Ac_j)-b_i^\top c_j\big)^2
+\le\eps^2
+\bigg(\sum_{i=1}^{p}\|b_i\|_2^2\bigg)
+\bigg(\sum_{j=1}^{q}\|c_j\|_2^2\bigg)$
+\hfill{\footnotesize By the definition of the Euclidean norm}\\[0.4em]
+$\displaystyle
+\sum_{i=1}^{p}\sum_{j=1}^{q}\big((Ab_i)^\top(Ac_j)-b_i^\top c_j\big)^2
+\le\eps^2\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2$
+\hfill{\footnotesize By the distributive property}\\[0.4em]
+$u_i=b_i/\|b_i\|_2$ and $v_j=c_j/\|c_j\|_2$ for nonzero columns\\
+Use any fixed unit vector for a zero column\\[0.4em]
+$\displaystyle
+\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2
+\big((Au_i)^\top(Av_j)-u_i^\top v_j\big)^2
+\le\eps^2\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2$
+\hfill{\footnotesize\shortstack[r]{By linearity of $A$ ($A(\alpha u)=\alpha Au$)\\
+and bilinearity of the dot product\\
+($(\alpha u)^\top(\beta v)=\alpha\beta\,u^\top v$)}}\\[0.4em]
+$\displaystyle
+\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2 E_{ij}^2
+\le\eps^2\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2$
+\hfill{\footnotesize\shortstack[r]{$(Au_i)^\top(Av_j)-u_i^\top v_j=E_{ij}$\\
+is the dot-product error}}\\[0.4em]
+$\displaystyle
+\Pr_A\Bigg[
+\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2 E_{ij}^2
+\le\eps^2\sum_{i=1}^{p}\sum_{j=1}^{q}\|b_i\|_2^2\|c_j\|_2^2
+\textcolor{black!20}{\Biggm| B,C}\Bigg]$
+\hfill{\footnotesize $B$ and $C$ are fixed before $A$ is sampled}
+
+\smallskip
+\noindent
+\begin{minipage}{\linewidth}
+$w_{ij}=\|b_i\|_2^2\|c_j\|_2^2$ for $i\in[p]$ and $j\in[q]$
+\hfill{\footnotesize Given $B,C$, the weights are deterministic}
+\begin{flalign*}
+\Pr_A\bigg[\sum_{i,j}w_{ij}E_{ij}^2
+\le\textcolor{black}{\eps^2}\sum_{i,j}w_{ij}\textcolor{black!20}{\biggm| B,C}\bigg]
+&\ge\Pr_A\big[\forall i,j:\ w_{ij}E_{ij}^2\le\textcolor{black}{\eps^2}w_{ij}
+\textcolor{black!20}{\bigm| B,C}\big] &&\\
+&\ge\Pr_A\big[\forall i,j:\ |E_{ij}|\le\textcolor{black}{\eps}\;
+\textcolor{black!20}{\bigm| B,C}\big] &&\\
+&\ge 1-\sum_{i,j}\Pr_A\big[|E_{ij}|>\textcolor{black}{\eps}\;
+\textcolor{black!20}{\bigm| B,C}\big] && \eqtag{tri}{\triangle}
+\end{flalign*}
+\end{minipage}
+
+\medskip
+\noindent
+$E(z)=\|Az\|_2^2-\|z\|_2^2$
+\hfill{\footnotesize Squared-length error after applying $A$}
+\begin{flalign*}
+E(u_i\pm v_j)
+&=\|Au_i\pm Av_j\|_2^2-\|u_i\pm v_j\|_2^2 &&\\
+&=\big(\|Au_i\|_2^2\pm 2(Au_i)^\top(Av_j)+\|Av_j\|_2^2\big)
+-\big(\|u_i\|_2^2\pm 2u_i^\top v_j+\|v_j\|_2^2\big)
+&&\text{\footnotesize\shortstack[r]{By the definition of\\the dot product}}\\
+&=\big(\|Au_i\|_2^2-\|u_i\|_2^2\big)
+\pm 2\big((Au_i)^\top(Av_j)-u_i^\top v_j\big)
++\big(\|Av_j\|_2^2-\|v_j\|_2^2\big) &&\\
+&=E(u_i)+E(v_j)\pm 2E_{ij} &&
+\end{flalign*}
+\noindent
+$4E_{ij}=E(u_i+v_j)-E(u_i-v_j)$
+\hfill{\footnotesize Isolate $E_{ij}$}
+
+\smallskip
+\noindent
+$\forall\,\eta\in(0,1):\quad
+\Pr_A\big[|E(z)|>\eta\|z\|_2^2\textcolor{black!20}{\bigm| B,C}\big]
+\le 2e^{-r\eta^2/128}$
+\hfill{\footnotesize By \eqreflink{star}{*}}
+
+\smallskip
+\noindent
+$4|E_{ij}|=|E(u_i+v_j)-E(u_i-v_j)|
+\le |E(u_i+v_j)|+|E(u_i-v_j)|$
+\hfill{\footnotesize By the triangle inequality}\\[0.4em]
+$4|E_{ij}|\le\eta\|u_i+v_j\|_2^2+\eta\|u_i-v_j\|_2^2
+=2\eta\|u_i\|_2^2+2\eta\|v_j\|_2^2=4\eta$
+\hfill{\footnotesize\shortstack[r]{When both length bounds hold\\
+The cross terms cancel}}\\[0.4em]
+$\Pr_A\big[|E_{ij}|\le \eta\textcolor{black!20}{\bigm| B,C}\big]
+\ge\Pr_A\big[|E(u_i+v_j)|\le\eta\|u_i+v_j\|_2^2
+\land |E(u_i-v_j)|\le\eta\|u_i-v_j\|_2^2
+\textcolor{black!20}{\bigm| B,C}\big]$
+\begin{flalign*}
+\Pr_A\big[|E_{ij}|>\eta\textcolor{black!20}{\bigm| B,C}\big]
+&\le\Pr_A\Bigg[
+\begin{aligned}
+&|E(u_i+v_j)|>\eta\|u_i+v_j\|_2^2\\
+&\lor |E(u_i-v_j)|>\eta\|u_i-v_j\|_2^2
+\end{aligned}
+\textcolor{black!20}{\Biggm| B,C}\Bigg] &&\text{\footnotesize Contrapositive}\\
+&\le\Pr_A\big[|E(u_i+v_j)|>\eta\|u_i+v_j\|_2^2
+\textcolor{black!20}{\bigm| B,C}\big] &&\\
+&\quad+\Pr_A\big[|E(u_i-v_j)|>\eta\|u_i-v_j\|_2^2
+\textcolor{black!20}{\bigm| B,C}\big]
+&&\text{\footnotesize By the union bound}\\
+&\le 4e^{-r\eta^2/128} &&\text{\footnotesize By \eqreflink{star}{*}}
+\end{flalign*}
+
+\noindent
+$\forall\,\eps\in(0,1):\quad
+\Pr_A\big[|E_{ij}|>\eps\textcolor{black!20}{\bigm| B,C}\big]
+\le 4e^{-r\eps^2/128}$
+\hfill{\footnotesize Setting $\eta=\eps$ satisfies $0<\eta<1$ since $0<\eps<1$}
+\begin{flalign*}
+\Pr_A\big[\|\Mhat-M\|_F^2\le\eps^2\|B\|_F^2\|C\|_F^2
+\textcolor{black!20}{\bigm| B,C}\big]
+&\ge 1-\sum_{i,j}\Pr_A\big[|E_{ij}|>\eps
+\textcolor{black!20}{\bigm| B,C}\big] &&\text{\footnotesize By \eqreflink{tri}{\triangle}}\\
+&\ge 1-\sum_{i,j}4e^{-r\eps^2/128} &&\\
+&=1-4pq\,e^{-r\eps^2/128} &&
+\end{flalign*}
+
+\noindent
+$1-4pq\,e^{-r\eps^2/128}\ge 1-\delta$
+\hfill{\footnotesize Choose $r$ to satisfy this bound}\\[0.4em]
+$-4pq\,e^{-r\eps^2/128}\ge-\delta$\\[0.4em]
+$4pq\,e^{-r\eps^2/128}\le\delta$\\[0.4em]
+$e^{-r\eps^2/128}\le\frac{\delta}{4pq}$\\[0.4em]
+$-\frac{r\eps^2}{128}\le\ln\big(\frac{\delta}{4pq}\big)$\\[0.4em]
+$\frac{r\eps^2}{128}\ge\ln\big(\frac{4pq}{\delta}\big)$\\[0.4em]
+$r\ge\frac{128}{\eps^2}\ln\big(\frac{4pq}{\delta}\big)$\\[0.4em]
+$r=\big\lceil\frac{128}{\eps^2}\ln\big(\frac{4pq}{\delta}\big)\big\rceil
+=\big\lceil\frac{128}{\eps^2}\big(\ln 2+\ln(2pq/\delta)\big)\big\rceil
+\in O\bigl(\eps^{-2}\log(2pq/\delta)\bigr)$
+\hfill\eqtag{1}{1}\\[0.4em]
+$\Pr_A\big[\|\Mhat-M\|_F^2\le\eps^2\|B\|_F^2\|C\|_F^2
+\textcolor{black!20}{\bigm| B,C}\big]\ge 1-\delta$
+\hfill{\footnotesize With this choice of $r$}\\[0.4em]
+$\Pr_A\big[\|\Mhat-M\|_F\le\eps\|B\|_F\|C\|_F
+\textcolor{black!20}{\bigm| B,C}\big]\ge 1-\delta$
+\hfill{\footnotesize\shortstack[r]{Take square roots in the norm inequality\\
+The norms are nonnegative and $\eps>0$}}\quad$\square$
+
+\medskip
+\noindent\textbf{Solution 1.2}\\[0.4em]
+$0<\eps<1\quad 0<\delta<1$\quad
+$\displaystyle r=\big\lceil\frac{128}{\eps^2}\ln\big(\frac{4pq}{\delta}\big)\big\rceil$
+\hfill{\footnotesize By \eqreflink{1}{1}, this is a sufficient dimension}
+
+\begin{flalign*}
+\text{Total sent without compression}
+&=\underbrace{D\times p}_{B\text{ from Lab 1}}
++\underbrace{D\times q}_{C\text{ from Lab 2}}
+=D(p+q)\ \text{real entries} &&\\
+\text{Total sent with compression}
+&=\underbrace{r\times p}_{AB\text{ from Lab 1}}
++\underbrace{r\times q}_{AC\text{ from Lab 2}}
+=r(p+q)\ \text{real entries} &&\\
+\text{Difference}
+&=D(p+q)-r(p+q)=(D-r)(p+q)\ \text{real entries} &&
+\end{flalign*}
+
+\noindent Compression saves communication exactly when $r<D$.
+
+\smallskip
+\noindent For example, choose $\eps=\delta=\frac12$\\[0.4em]
+$\displaystyle r=\big\lceil\frac{128}{(1/2)^2}\ln\big(\frac{4pq}{1/2}\big)\big\rceil
+=\big\lceil512\ln(8pq)\big\rceil$\\[0.4em]
+Difference $=\bigl(D-\lceil512\ln(8pq)\rceil\bigr)(p+q)$ real entries\\[0.4em]
+Compression saves communication exactly when $D>\lceil512\ln(8pq)\rceil$.
+
+\medskip
+\noindent\textbf{Solution 2}\par
+\medskip
+
+\noindent
+Choose $D=2$, $p=q=1$, $B=\begin{bmatrix}1\\0\end{bmatrix}$, and $C=\begin{bmatrix}0\\1\end{bmatrix}$\\[0.4em]
+$\|\Mhat-M\|_F\le\eps\|M\|_F$\\[0.4em]
+$\|\Mhat-M\|_F^2\le\eps^2\|M\|_F^2$
+\hfill{\footnotesize\shortstack[r]{Square both sides since the norms are nonnegative and $\eps>0$\\
+Working with squares avoids square roots}}\\[0.4em]
+$\|(AB)^\top(AC)-B^\top C\|_F^2\le\eps^2\|B^\top C\|_F^2$
+\hfill{\footnotesize By the definitions of $\Mhat$ and $M$}\\[0.4em]
+$\displaystyle
+\bigg\|\Big(A\begin{bmatrix}1\\0\end{bmatrix}\Big)^\top
+\Big(A\begin{bmatrix}0\\1\end{bmatrix}\Big)
+-\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}\bigg\|_F^2
+\le\eps^2\bigg\|\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}\bigg\|_F^2$
+\hfill{\footnotesize Substitute $B$ and $C$}\\[0.4em]
+$\displaystyle
+\bigg\|\begin{bmatrix}A_{11}&\cdots&A_{r1}\end{bmatrix}
+\begin{bmatrix}A_{12}\\\vdots\\A_{r2}\end{bmatrix}-0\bigg\|_F^2
+\le\eps^2\|0\|_F^2$
+\hfill{\footnotesize $AB$ and $AC$ are the first and second columns of $A$}\\[0.4em]
+$\displaystyle
+\bigg\|\begin{bmatrix}A_{11}&\cdots&A_{r1}\end{bmatrix}
+\begin{bmatrix}A_{12}\\\vdots\\A_{r2}\end{bmatrix}\bigg\|_F^2
+=\bigg(\sum_{k=1}^r A_{k1}A_{k2}\bigg)^2\le 0$
+\hfill{\footnotesize Multiply the row by the column}\\[0.4em]
+$\displaystyle \bigg|\sum_{k=1}^r A_{k1}A_{k2}\bigg|\le 0$
+\hfill{\footnotesize Take square roots on both sides}\\[0.4em]
+$\displaystyle \sum_{k=1}^r A_{k1}A_{k2}=0$
+\hfill{\footnotesize The absolute value is nonnegative}\\[0.4em]
+$\displaystyle \sum_{k=1}^r \frac{\sigma_{k1}}{\sqrt r}\frac{\sigma_{k2}}{\sqrt r}
+=\frac{1}{r}\sum_{k=1}^r\sigma_{k1}\sigma_{k2}=0$
+\hfill{\footnotesize By the definition of $A$ and $r\ge 1$}\\[0.4em]
+$\displaystyle \sum_{k=1}^r\sigma_{k1}\sigma_{k2}=0$
+\hfill{\footnotesize Multiply both sides by $r$}\quad\eqtag{2}{2}\\[0.4em]
+$\displaystyle \Pr_A\big[\|\Mhat-M\|_F\le\eps\|M\|_F
+\textcolor{black!20}{\bigm| B,C}\big]
+=\Pr_A\bigg[\sum_{k=1}^r\sigma_{k1}\sigma_{k2}=0
+\textcolor{black!20}{\biggm| B,C}\bigg]$
+\hfill{\footnotesize By \eqreflink{2}{2}}
+
+\smallskip
+\noindent
+Since $\sigma_{kj}\sim\mathrm{U}\{-1,1\}$, it takes the values $-1$ and $+1$ with equal probability.
+The product $\sigma_{k1}\sigma_{k2}$ is $-1$ for the pairs $(-1,+1)$ and $(+1,-1)$,
+and $+1$ for the pairs $(+1,+1)$ and $(-1,-1)$.
+The four pairs are equally likely, so $\sigma_{k1}\sigma_{k2}\sim\mathrm{U}\{-1,1\}$.
+Different rows use independent signs, so the products are independent and all $2^r$ sign configurations are equally likely.
+The sum is zero exactly when there are equally many $+1$s and $-1$s, which is impossible for odd $r$.
+For even $r$, choose $r/2$ of the $r$ positions for the $+1$s. The remaining positions are all $-1$s,
+so the signs cancel. This gives $\binom{r}{r/2}$ zero-sum configurations out of $2^r$. Formally:\\[0.4em]
+$\displaystyle \Pr_A\bigg[\sum_{k=1}^r\sigma_{k1}\sigma_{k2}=0
+\textcolor{black!20}{\biggm| B,C}\bigg]
+=\begin{cases}
+\dfrac{\binom{r}{r/2}}{2^r} & \text{if $r$ is even}\\[0.4em]
+0 & \text{if $r$ is odd}
+\end{cases}$
+\hfill\eqtag{3}{3}
+
+\smallskip
+\noindent
+We have to bound $\binom{r}{r/2}$ for even $r$. We group the sequences into pairs that only differ in the last sign.
+For example, $(+1,+1,-1,\mathbf{+1})$ and $(+1,+1,-1,\mathbf{-1})$ belong to the same group.
+It is possible that neither of them adds up to zero or that one of them does.
+If both added up to zero, then\\[0.4em]
+$\displaystyle \sum_{k=1}^{r-1}\sigma_{k1}\sigma_{k2}+1
+=0=\sum_{k=1}^{r-1}\sigma_{k1}\sigma_{k2}-1$,\\[0.4em]
+which would give $+1=-1$. Therefore, at most one sequence in each pair can add up to zero.
+We have $2^{r-1}$ pairs, so at most $2^{r-1}$ sequences add up to zero.
+Formally, we can write this using the binomial theorem:\\[0.4em]
+$\displaystyle
+\binom{r}{r/2}
+=\underbrace{\binom{r-1}{r/2-1}}_{\text{last sign is }+1}
++\underbrace{\binom{r-1}{r/2}}_{\text{last sign is }-1}
+\le\sum_{k=0}^{r-1}\binom{r-1}{k}
+=(1+1)^{r-1}=2^{r-1}$\\[0.4em]
+$\displaystyle P_r:=\Pr_A\bigg[\sum_{k=1}^r\sigma_{k1}\sigma_{k2}=0
+\textcolor{black!20}{\biggm| B,C}\bigg]
+\le\frac{2^{r-1}}{2^r}=\frac12<1-\delta$
+\hfill{\footnotesize By \eqreflink{3}{3}}\\[0.4em]
+$\frac12<1-\delta\quad\Longleftrightarrow\quad\delta<\frac12$\\[0.4em]
+For any choice of $\eps\in(0,1)$ and $\delta\in(0,\frac12)$, the goal is satisfied $\forall\,r\ge 1$.\\[0.4em]
+$\forall r\ge1,\quad P_r<1-\delta
+\quad\Longleftrightarrow\quad
+\neg\exists r\ge1:\ P_r\ge1-\delta$\\[0.4em]
+(I negated the statement when I restated the exercise to make it easier to reason about.)\quad$\square$
+
+\end{document}

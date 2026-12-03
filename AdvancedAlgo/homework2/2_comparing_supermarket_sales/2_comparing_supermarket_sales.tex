@@ -1,0 +1,562 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{angles,quotes,positioning}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\chat}{\widehat{c}}
+\newcommand{\normsq}[1]{\lVert #1\rVert_2^2}
+\newcommand{\eqtag}[2]{\text{\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:#1}{}}}\ensuremath{(#2)}}
+\newcommand{\eqreflink}[2]{\hyperlink{eq:#1}{\ensuremath{(#2)}}}
+
+\title{\huge Comparing supermarket sales}
+\author{\normalsize Klevis Imeri}
+\date{November 25 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+$s_t=(a_t,b_t)\quad\text{stream item},\quad
+a_t=\text{item}\in[n],\quad b_t=\text{branch}\in\{1,2\}$\\
+$S=(s_1,\ldots,s_m)\quad\text{interleaved stream}$\\
+$S_1=(s_t)_{t:\,b_t=1}\quad\text{stream items from branch 1},\quad
+S_2=(s_t)_{t:\,b_t=2}\quad\text{stream items from branch 2}$\\
+$|S_1|\le M,\quad |S_2|\le M,\quad M\ge1$\\
+$f,g\in\mathbb{Z}_{\ge0}^{n}\quad\text{product-frequency vectors of branches 1 and 2, respectively}$\\
+$S_{\mathrm{in}}\quad\text{input-stream random variable},\qquad
+\rho\quad\text{algorithm's random choices}$\\
+$\Pr[S_{\mathrm{in}}=S\mid\rho]=\Pr[S_{\mathrm{in}}=S]$\quad
+The streams are fixed independently of the algorithm's random choices.
+
+\smallskip
+\noindent
+$\mathcal H_\sigma\subseteq\{\sigma\mid \sigma:[n]\to\{-1,+1\}\}$ s.t\\[0.2em]
+\hspace*{0.3em}1.\ Uniform:\ 
+$\forall i\in[n],\,\forall s\in\{-1,+1\}\colon \Pr_\sigma[\sigma(i)=s]=\tfrac12$\\[0.2em]
+\hspace*{0.3em}2.\ $4$-wise independent:\ 
+$\forall I\subseteq[n],\,|I|\le 4,\,\forall x\in\{-1,+1\}^n\colon \Pr_\sigma[\bigwedge_{i\in I}\sigma(i)=x_i]=\prod_{i\in I}\Pr_\sigma[\sigma(i)=x_i]$\\[0.3em]
+$\sigma\sim\mathrm U(\mathcal H_\sigma)$,\quad
+$|\sigma|\in O(\log n)\ \text{bits}$,\quad
+$\forall\,i\in[n]:\quad T_{\mathrm{eval}}(\sigma(i))\in O(1)$
+
+\begin{center}
+Goal:\quad
+$\boxed{\begin{aligned}
+&A\ \text{one-pass streaming algorithm}\\
+&\forall\,\eps,\delta\in(0,1):\quad
+\chat\gets A(S,\eps,\delta;\rho),\quad
+\normsq{f-\chat g}\le(1+\eps)\min_{c\in\R}\normsq{f-cg}
+\end{aligned}}$
+\end{center}
+
+\noindent
+1.\quad $\displaystyle
+\forall\,f,g:\quad
+\text{give all }c^\star\in\operatorname*{arg\,min}_{c\in\R}\normsq{f-cg}$
+
+\smallskip
+\noindent
+2.\quad $\displaystyle
+\forall\,x,y\in\R^n:\quad
+A=\sum_{i\in[n]}\sigma(i)x_i,\quad
+B=\sum_{i\in[n]}\sigma(i)y_i$\\[0.4em]
+\hspace*{1em}2.1\quad Compute $\E[AB]$\\[0.4em]
+\hspace*{1em}2.2\quad Prove $\operatorname{Var}(AB)\le\E[AB]^2+\E[A^2]\E[B^2]$
+
+\smallskip
+\noindent
+3.\quad Give $A$ and $T_{\mathrm{upd}}(A_t(s_t,\eps,\delta;\rho))$ s.t\\[0.4em]
+$T_{\mathrm{counter}}=1$\\[0.4em]
+$\displaystyle
+\forall\,\delta\in(0,1),\ \forall\,f,g\in\mathbb{Z}_{\ge 0}^n\colon\ 
+\Pr_\rho\bigg[\normsq{f-A(S,\eps,\delta;\rho)g}\le(1+\eps)\min_{c\in\R}\normsq{f-cg}\bigg]\ge1-\delta$\\[0.4em]
+$\displaystyle
+|A|=|A_{\mathrm{state}}|+|\rho|\in O\bigg(\frac{\log(1/\delta)}{\eps}
+\big(\log n+\log M\big)\bigg)\ \text{bits}$
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\textbf{Solution 1}\\
+Case distinction on $g$\par
+\smallskip
+\noindent\hspace*{1em}%
+\begin{minipage}{\dimexpr\linewidth-2em\relax}
+\hrule
+\smallskip
+\noindent\textbf{$g=0$}\\
+$\forall\,c\in\R:\quad \normsq{f-cg}=\normsq{f}$\\
+The error is the same for all $c$, so every $c^\star\in\R$ is a minimizer.
+
+\smallskip
+\hrule
+\smallskip
+\noindent\textbf{$g\ne0$}\\
+As $c$ varies, $cg$ traces the line spanned by $g$.
+Let $f_p=c^\star g$ be the orthogonal projection of $f$ onto that line.
+By Pythagoras, $\normsq{f-cg}=\normsq{f-f_p}+\normsq{f_p-cg}$,
+minimized at $cg=f_p$, with $(f-f_p)\perp g$.\\[0.4em]
+$0=(f-f_p)^\top g=g^\top(f-f_p)=g^\top f-c^\star g^\top g$
+\hfill{\footnotesize $(f-f_p)\perp g\iff 0=(f-f_p)^\top g$}\\[0.4em]
+$\displaystyle c^\star=\frac{g^\top f}{\normsq{g}}$
+\hfill{\footnotesize Since $g\ne0$ and $g^\top g=\normsq{g}$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=stealth]
+  \coordinate (O) at (0,0);
+  \coordinate (G) at (1.5,0.5);
+  \coordinate (P) at (4.5,1.5);
+  \coordinate (F) at (3.8,3.6);
+
+  \draw[step=0.5cm, gray!22, very thin] (-1,-0.5) grid (7,4);
+  \draw[gray] (-0.75,-0.25) -- (6,2)
+    node[right] {$\operatorname{span}(g)$};
+  \draw[->, thick, blue!65!black] (O) -- (P) node[below right] {$f_p$};
+  \draw[->, very thick] (O) -- (G) node[below] {$g$};
+  \draw[->, thick, teal!70!black] (O) -- (F) node[above] {$f$};
+  \draw[dashed] (P) -- (F) node[midway, right] {$f-f_p$};
+  \pic[draw, angle radius=3mm] {right angle=O--P--F};
+  \fill (O) circle[radius=1.3pt] node[below] {$0$};
+\end{tikzpicture}
+\end{center}
+
+\smallskip
+\hrule
+\end{minipage}
+\end{minipage}
+
+\medskip
+\noindent\textbf{Solution 2.1}\\[0.4em]
+$\sigma(i)\in\{-1,1\}\implies\sigma(i)^2\in\{1\}\implies\Pr[\sigma(i)^2=1]=1\implies\E[\sigma(i)^2]=1$
+\hfill\eqtag{1}{1}\\[0.4em]
+$\E[\sigma(i)]\overset{\text{by def.}}{=}(+1)\Pr_\sigma[\sigma(i)=+1]+(-1)\Pr_\sigma[\sigma(i)=-1]\overset{\text{uniformity}}{=}(+1)\tfrac12+(-1)\tfrac12=0$
+\hfill\eqtag{2}{2}
+
+\smallskip
+\noindent
+$\displaystyle \E[AB]$
+\hfill{\footnotesize Goal}\\[0.4em]
+$\displaystyle =\E\!\left[\left(\sum_{i\in[n]}\sigma(i)x_i\right)\left(\sum_{j\in[n]}\sigma(j)y_j\right)\right]$
+\hfill{\footnotesize Substitute $A,B$}\\[0.4em]
+$\displaystyle =\E\!\left[\sum_{i,j\in[n]}\sigma(i)\sigma(j)\,x_i y_j\right]$
+\hfill{\footnotesize Expand product of sums}\\[0.4em]
+$\displaystyle =\sum_{i,j\in[n]}\E[\sigma(i)\sigma(j)]\,x_i y_j$
+\hfill{\footnotesize Linearity of $\E$}\\[0.4em]
+$\displaystyle =\sum_{i\in[n]}\E[\sigma(i)^2]\,x_i y_i + \sum_{\substack{i,j\in[n]\\ i\ne j}}\E[\sigma(i)\sigma(j)]\,x_i y_j$
+\hfill{\footnotesize Split $i=j$ and $i\ne j$}\\[0.4em]
+$\displaystyle =\sum_{i\in[n]}1\cdot x_i y_i + \sum_{\substack{i,j\in[n]\\ i\ne j}}\E[\sigma(i)]\E[\sigma(j)]\,x_i y_j$
+\hfill{\footnotesize By \eqreflink{1}{1} and $2$-wise independence}\\[0.4em]
+$\displaystyle =\sum_{i\in[n]} x_i y_i = x^\top y$
+\hfill{\footnotesize By \eqreflink{2}{2}}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\textbf{Solution 2.2}\\[0.4em]
+$\E[\sigma(i)\sigma(j)\sigma(k)\sigma(\ell)]$\\[0.2em]
+$\displaystyle =\begin{cases}
+1 & \text{if } i=j=k=\ell\ \text{\footnotesize($\E[\sigma(i)^4]=\E[(\sigma(i)^2)^2]\overset{\eqreflink{1}{1}}{=}1$)}\\[0.3em]
+1 & \text{if } i=j\ne k=\ell,\; i=k\ne j=\ell,\text{ or } i=\ell\ne j=k\ \text{\footnotesize($\E[\sigma(u)^2]\E[\sigma(v)^2]\overset{\eqreflink{1}{1}}{=}1$, $2$-ind.\ and \hyperlink{eq:cor1}{Cor.~1})}\\[0.3em]
+0 & \text{if } 3\text{ equal, } 1\text{ distinct}\ \text{\footnotesize($\E[\sigma(u)^3]\E[\sigma(v)]\overset{\eqreflink{2}{2}}{=}0$, $2$-ind.\ and \hyperlink{eq:cor1}{Cor.~1})}\\[0.3em]
+0 & \text{if } 1\text{ pair, } 2\text{ distinct}\ \text{\footnotesize($\E[\sigma(u)^2]\E[\sigma(v)]\E[\sigma(w)]\overset{\eqreflink{2}{2}}{=}0$, $3$-ind.\ and \hyperlink{eq:cor1}{Cor.~1})}\\[0.3em]
+0 & \text{if } i,j,k,\ell\text{ distinct}\ \text{\footnotesize($\E[\sigma(i)]\E[\sigma(j)]\E[\sigma(k)]\E[\sigma(\ell)]\overset{\eqreflink{2}{2}}{=}0$, $4$-ind.)}
+\end{cases}$
+\hfill\eqtag{3}{3}
+\end{minipage}
+
+\smallskip
+\noindent
+$\displaystyle \E[(AB)^2]$\\[0.4em]
+$\displaystyle =\E\!\left[\left(\sum_{i\in[n]}\sigma(i)x_i\right)\left(\sum_{j\in[n]}\sigma(j)x_j\right)\left(\sum_{k\in[n]}\sigma(k)y_k\right)\left(\sum_{\ell\in[n]}\sigma(\ell)y_\ell\right)\right]$
+\hfill{\footnotesize Substitute $A,B$}\\[0.4em]
+$\displaystyle =\E\!\left[\sum_{i,j,k,\ell\in[n]}\sigma(i)\sigma(j)\sigma(k)\sigma(\ell)\,x_i x_j y_k y_\ell\right]$
+\hfill{\footnotesize Expand product of sums}\\[0.4em]
+$\displaystyle =\sum_{i,j,k,\ell\in[n]}\E[\sigma(i)\sigma(j)\sigma(k)\sigma(\ell)]\,x_i x_j y_k y_\ell$
+\hfill{\footnotesize Linearity of $\E$}\\[0.4em]
+$\displaystyle =\underbrace{\sum_{i\in[n]} x_i^2 y_i^2}_{\substack{i=j=k=\ell\\ \text{(a)}}}
+  + \underbrace{\sum_{\substack{i,k\in[n]\\ i\ne k}} x_i^2 y_k^2}_{\substack{i=j\ne k=\ell\\ \text{(b)}}}
+  + \underbrace{\sum_{\substack{i,j\in[n]\\ i\ne j}} x_i y_i x_j y_j}_{\substack{i=k\ne j=\ell\\ \text{(c)}}}
+  + \underbrace{\sum_{\substack{i,j\in[n]\\ i\ne j}} x_i y_i x_j y_j}_{\substack{i=\ell\ne j=k\\ \text{(d)}}}$
+\hfill{\footnotesize By \eqreflink{3}{3}}\\[0.4em]
+$\displaystyle =\underbrace{\sum_{i,k\in[n]} x_i^2 y_k^2}_{\text{(a)}+\text{(b)}}
+  + \underbrace{2\left(\sum_{i,j\in[n]} x_i y_i x_j y_j - \sum_{i\in[n]} x_i^2 y_i^2\right)}_{\text{(c)}+\text{(d)}}$
+\hfill{\footnotesize\shortstack[r]{Merge $i=k$ with $i\ne k$;\\$\text{(c)}=\text{(d)}=\sum_{i,j} x_i y_i x_j y_j - \sum_i x_i^2 y_i^2$}}\\[0.4em]
+$\displaystyle =\left(\sum_{i\in[n]} x_i^2\right)\left(\sum_{k\in[n]} y_k^2\right)
+  + 2\left(\sum_{i\in[n]} x_i y_i\right)^2
+  - 2\sum_{i\in[n]} x_i^2 y_i^2$
+\hfill{\footnotesize Factor sums}\\[0.4em]
+$\displaystyle =\E[A^2]\E[B^2] + 2\,\E[AB]^2 - 2\sum_{i\in[n]} x_i^2 y_i^2$
+\hfill{\footnotesize\shortstack[r]{By Solution 2.1\\($y=x$ for $\E[A^2]$, $x=y$ for $\E[B^2]$)}}\\[0.4em]
+$\displaystyle \le \E[A^2]\E[B^2] + 2\,\E[AB]^2$
+\hfill{\footnotesize Since $2\sum_{i\in[n]} x_i^2 y_i^2 \ge 0$}\\[0.4em]
+$\E[(AB)^2] - 2\,\E[AB]\,\E[AB] \le \E[A^2]\E[B^2]$
+\hfill{\footnotesize Rearrange}\quad\eqtag{4}{4}
+
+\smallskip
+\noindent
+$\operatorname{Var}(AB)$\\[0.4em]
+$=\E\big[(AB-\E[AB])^2\big]$
+\hfill{\footnotesize By definition}\\[0.4em]
+$=\E\big[(AB)^2 - 2AB\,\E[AB] + \E[AB]^2\big]$
+\hfill{\footnotesize Expand the square}\\[0.4em]
+$=\E[(AB)^2] - 2\,\E[AB]\,\E[AB] + \E[AB]^2$
+\hfill{\footnotesize Linearity of $\E$ ($\E[AB]$ is a constant)}\\[0.4em]
+$\le \E[A^2]\E[B^2] + \E[AB]^2$
+\hfill{\footnotesize By \eqreflink{4}{4}}\quad$\square$
+
+\smallskip
+\noindent\textbf{Intuition}
+\begin{itemize}[itemsep=2pt, topsep=3pt, leftmargin=1.5em]
+\item \textbf{2.1:} $AB$ is an unbiased estimator of the dot product $x^\top y$ ($\E[AB]=x^\top y$), and when $x=y$, $A^2$ is an unbiased estimator of $\normsq{x}$.
+\item \textbf{2.2:} Its variance is bounded cleanly by $(x^\top y)^2+\normsq{x}\normsq{y}$, which lets us average independent copies and use Chebyshev to turn ``good in expectation'' into ``good with high probability.''
+\end{itemize}
+
+\medskip
+\noindent\textbf{Solution 3}\\[0.4em]
+$0\le |S_1|,|S_2|\le M\implies f=0\ \land\ g=0\ \text{are possible.}$\\[0.3em]
+In Solution 1 we only do a case distinction on $g$, because $f=0$ is handled in both cases ($g=0$ and $g\ne 0$).
+\[
+G=\sum_{t:\,b_t=2}\sigma(a_t)=\sum_{i\in[n]}\sigma(i)g_i,
+\qquad
+F=\sum_{t:\,b_t=1}\sigma(a_t)=\sum_{i\in[n]}\sigma(i)f_i
+\]
+\noindent
+This is because the same $a_t$ value hashes to the same place, so it contributes the number of times it appears (its frequency $g_i$, resp.\ $f_i$) times the value it hashes to ($\sigma(i)$).\\[0.4em]
+$\sigma(i)\in\{-1,+1\}\implies G,F\in\{-M,\dots,M\}\implies |G|,|F|\le 1+\lceil\log_2(M+1)\rceil\in O(\log M)$ bits.\\[0.4em]
+$\displaystyle c^\star=\frac{g^\top f}{\normsq{g}}$
+\hfill{\footnotesize From Solution 1 ($g\ne 0$)}\\[0.4em]
+$\E[GF]=g^\top f,\qquad \E[G^2]=\normsq{g}$
+\hfill{\footnotesize From Solution 2.1}\\[0.4em]
+$\displaystyle c^\star=\frac{\E[GF]}{\E[G^2]}$
+\hfill{\footnotesize Motivates estimating numerator and denominator via $GF$ and $G^2$}\\[0.4em]
+$\displaystyle |A|\in O\!\left(\frac{\log(1/\delta)}{\eps}(\log n+\log M)\right) \implies$ average ($k=O(1/\eps)$) + median ($t=O(\log(1/\delta))$) trick.
+
+\begin{algorithm}[H]
+\caption{$A(S=(s_1,\dots,s_m); \rho)$}
+\begin{algorithmic}
+\State Draw $\sigma \sim \mathrm{U}_\rho(\mathcal{H}_\sigma)$ \Comment{$O(\log n)$ bits}
+\State $G \gets 0,\quad F \gets 0$ \Comment{$O(\log M)$ bits}
+\For{$(a_r, b_r) \in S$} \Comment{Single pass over the stream}
+  \If{$b_r = 2$}
+    \State $G \gets G + \sigma(a_r)$ \Comment{$T_{\mathrm{counter}} + T_{\mathrm{eval}} = 1 + O(1) = O(1)$}
+  \Else
+    \State $F \gets F + \sigma(a_r)$ \Comment{$T_{\mathrm{counter}} + T_{\mathrm{eval}} = 1 + O(1) = O(1)$}
+  \EndIf
+\EndFor
+\State \Return $(G, F)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$A^+(S, \eps; \rho)$}
+\begin{algorithmic}
+\For{$j = 1, \dots, k$ \textbf{in parallel (single pass)}} \Comment{$k = \lceil 48/\eps\rceil$}
+  \State $(G_j, F_j) \gets A(S; \rho_j)$ \Comment{Independent $\sigma_j \sim \mathrm{U}_{\rho_j}(\mathcal{H}_\sigma)$}
+\EndFor
+\State $\displaystyle X \gets \frac{1}{k}\sum_{j=1}^k G_j F_j,\qquad Y \gets \frac{1}{k}\sum_{j=1}^k G_j^2$
+\If{$Y = 0$}
+  \State \Return $0$
+\Else
+  \State \Return $X / Y$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$A^{++}(S, \eps, \delta; \rho)$}
+\begin{algorithmic}
+\For{$s = 1, \dots, t$ \textbf{in parallel (single pass)}} \Comment{$t = \lceil 12\ln(1/\delta)\rceil$}
+  \State $c'^{(s)} \gets A^+(S, \eps; \rho^{(s)})$ \Comment{Independent copies of $A^+$}
+\EndFor
+\State \Return $\operatorname{median}(c'^{(1)}, \dots, c'^{(t)})$
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textbf{Intuition behind where to divide to get $\chat$}
+\begin{enumerate}[itemsep=2pt, topsep=3pt, leftmargin=1.5em]
+\item \textbf{Not in $A$:} From Solution 2.1, $c^\star = \frac{\E[GF]}{\E[G^2]}$. Dividing inside $A$ and averaging in $A^+$ would instead estimate $\E[GF/G^2]$, which is not necessarily equal to $\frac{\E[GF]}{\E[G^2]}$ (and due to high variance, a single $G$ can often be $0$ even when $g\ne 0$).
+\item \textbf{In $A^+$ (not after $A^{++}$):}\\[0.3em]
+$\displaystyle F_j = \sum_{i\in[n]}\sigma_j(i) f_i = \sum_{i\in[n]}\sigma_j(i)(c^\star g_i + r_i) = c^\star\underbrace{\sum_{i\in[n]}\sigma_j(i)g_i}_{G_j} + \underbrace{\sum_{i\in[n]}\sigma_j(i)r_i}_{R_j} = c^\star G_j + R_j$
+\hfill{\footnotesize\shortstack[r]{$f=c^\star g+r$\\($r\perp g$, Sol.\ 1)}}\\[0.4em]
+$\displaystyle X = \frac{1}{k}\sum_{j=1}^k G_j F_j = \frac{1}{k}\sum_{j=1}^k G_j(c^\star G_j + R_j) = c^\star\underbrace{\left(\frac{1}{k}\sum_{j=1}^k G_j^2\right)}_{Y} + \underbrace{\frac{1}{k}\sum_{j=1}^k G_j R_j}_{Z} = c^\star Y + Z$
+\hfill\eqtag{5}{5}\\[0.4em]
+Superscript $(s)$ indexes the $s$-th copy of $A^+$, so $X^{(s)}, Y^{(s)}, Z^{(s)}$ share the same random functions $\sigma_1^{(s)},\dots,\sigma_k^{(s)}$ (write $Y^{(s)} = \normsq{g}(1 \pm \mathrm{err}^{(s)})$).\\[0.4em]
+$\displaystyle \frac{X^{(s)}}{Y^{(s)}} = c^\star\frac{Y^{(s)}}{Y^{(s)}} + \frac{Z^{(s)}}{Y^{(s)}} = c^\star + \frac{Z^{(s)}}{Y^{(s)}}$
+\hfill{\footnotesize Divide in $A^+\implies$ same-source $Y^{(s)}$ cancels, so the errors cancel}\\[0.4em]
+$\displaystyle \frac{X^{(s_1)}}{Y^{(s_2)}} = c^\star\frac{Y^{(s_1)}}{Y^{(s_2)}} + \frac{Z^{(s_1)}}{Y^{(s_2)}} = c^\star\frac{1 \pm \mathrm{err}^{(s_1)}}{1 \pm \mathrm{err}^{(s_2)}} + \frac{Z^{(s_1)}}{Y^{(s_2)}}$
+\hfill{\footnotesize\shortstack[r]{Separate medians ($s_1\ne s_2$) in $A^{++}$\\$\implies$ errors do not cancel}}
+\end{enumerate}
+
+\smallskip
+\noindent
+Now we bound the probability using $\chat \gets A^{++}(S,\eps,\delta;\rho)$ and $c' \gets A^+(S,\eps;\rho)$.\\
+Case distinction on $g$
+\begin{list}{}{\leftmargin=1em\rightmargin=1em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$g=0$}\\[0.3em]
+$\displaystyle \normsq{f - \chat g} \le (1+\eps)\min_{c\in\R}\normsq{f-cg}$\\[0.3em]
+$\displaystyle \iff \normsq{f} \le (1+\eps)\normsq{f}$
+\hfill{\footnotesize Since $g=0$ (and $\eps>0$, $\normsq{f}\ge 0$)}\\[0.3em]
+$\displaystyle \implies \Pr_\rho\!\left[\normsq{f - \chat g} \le (1+\eps)\min_{c\in\R}\normsq{f-cg}\right] = 1 \ge 1-\delta$
+\hfill{\footnotesize $\forall\,\delta\in(0,1)$}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$g\ne 0$}\\[0.3em]
+$\displaystyle \min_{c\in\R}\normsq{f-cg}=\normsq{f-c^\star g}=\normsq{r}$
+\hfill{\footnotesize By Solution 1 ($r := f - c^\star g$)}\\[0.4em]
+$\displaystyle \forall\,\chat\in\R\colon\ \normsq{f-\chat g}=\normsq{r+(c^\star-\chat)g}=\normsq{r}+(\chat-c^\star)^2\normsq{g}$
+\hfill{\footnotesize Pythagoras ($r\perp g$, Sol.\ 1)}\\[0.4em]
+$\displaystyle \normsq{f-\chat g}\le (1+\eps)\min_{c\in\R}\normsq{f-cg}
+\iff \normsq{r}+(\chat-c^\star)^2\normsq{g}\le (1+\eps)\normsq{r}$\\[0.4em]
+$\displaystyle \iff (\chat-c^\star)^2\normsq{g}\le \eps\normsq{r}
+\iff |\chat-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}$
+\hfill\eqtag{6}{6}\\[0.5em]
+\textbf{Mean trick:}\\[0.3em]
+$\displaystyle \Pr_\rho\!\left[|c'-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right]\ge\frac{3}{4}$
+\hfill{\footnotesize Goal, by \eqreflink{6}{6}}\\[0.4em]
+$\displaystyle |c'-c^\star| = \begin{cases} \frac{|Z|}{Y}, & Y > 0, \\[0.2em] |c^\star|, & Y = 0 \end{cases}$
+\hfill{\footnotesize By Algorithm 2 and \eqreflink{5}{5} ($Y\ge 0$)}\\[0.4em]
+$\displaystyle |c'-c^\star| = \frac{|Z|}{Y} \le \frac{\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2}{\frac{1}{2}\normsq{g}} = \sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}$
+\hfill{\footnotesize If $Y\ge\frac{1}{2}\normsq{g}\,(>0)$ and $|Z|\le\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2$}\\[0.4em]
+$\displaystyle \left\{Y \ge \frac{1}{2}\normsq{g}\right\} \cap \left\{|Z| \le \frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right\}
+\subseteq \left\{|c'-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right\}$
+\hfill{\footnotesize Directly from above}\\[0.5em]
+\noindent\begin{minipage}{\linewidth}
+{\footnotesize\textit{Geometric intuition:} sketched vectors $\tilde{g},\tilde{f},\tilde{r}\in\R^k$, $Y=\normsq{\tilde{g}}$, $Z=\tilde{g}^\top\tilde{r}$, $|c'-c^\star|=\frac{|Z|}{Y}=\frac{\|\tilde{r}\|_2}{\|\tilde{g}\|_2}|\cos\theta|$}\par\smallskip
+\centering
+\begin{tikzpicture}[scale=0.80, >=stealth]
+  % --- Panel 1: Good case ---
+  \begin{scope}[xshift=0cm]
+    \coordinate (O) at (0,0);
+    \coordinate (G) at (1.3,0);
+    \coordinate (C) at (2.5,0);
+    \coordinate (F) at (2.85,2.2);
+    \coordinate (P) at (2.85,0);
+    \coordinate (X) at (4.1,0);
+
+    \draw[gray!60] (-0.3,0) -- (4.2,0);
+    \draw[->, thick, blue!65!black] (O) -- (C);
+    \draw[->, very thick] (O) -- (G) node[midway, below=1pt] {\scriptsize $\tilde{g}$};
+    \draw[->, thick, teal!70!black] (O) -- (F) node[midway, above left=-2pt] {\scriptsize $\tilde{f}$};
+    \draw[->, dashed, thick] (C) -- (F) node[midway, left=1pt] {\scriptsize $\tilde{r}$};
+    \draw[dotted, gray!80!black] (F) -- (P);
+    \draw[very thick, red!75!black] (C) -- (P);
+    \pic[draw, angle radius=4.5mm, "{\scriptsize $\theta$}", angle eccentricity=1.55] {angle=X--C--F};
+    \pic[draw, angle radius=2.2mm] {right angle=F--P--O};
+    \fill (O) circle[radius=1.2pt];
+    \fill[blue!65!black] (C) circle[radius=1.2pt] node[below left=1pt and -1pt, blue!65!black] {\scriptsize $c^\star\tilde{g}$};
+    \fill[red!75!black] (P) circle[radius=1.2pt] node[below right=1pt and -1pt, red!75!black] {\scriptsize $c'\tilde{g}$};
+    \node[align=center, font=\scriptsize, anchor=north] at (2.0,-0.65)
+      {\textbf{Good:} $Y\ge\frac12\normsq{g}$, $|Z|\le\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2$\\
+       large $\|\tilde{g}\|_2$, $\theta\approx 90^\circ \implies$ tiny $|c'-c^\star|$};
+  \end{scope}
+
+  % --- Panel 2: Bad Y ---
+  \begin{scope}[xshift=6.8cm]
+    \coordinate (O) at (0,0);
+    \coordinate (G) at (0.45,0);
+    \coordinate (C) at (0.9,0);
+    \coordinate (F) at (1.75,2.2);
+    \coordinate (P) at (1.75,0);
+    \coordinate (X) at (3.6,0);
+
+    \draw[gray!60] (-0.3,0) -- (3.8,0);
+    \draw[->, thick, blue!65!black] (O) -- (C);
+    \draw[->, very thick] (O) -- (G) node[midway, below=1pt] {\scriptsize $\tilde{g}$};
+    \draw[->, thick, teal!70!black] (O) -- (F) node[midway, above left=-2pt] {\scriptsize $\tilde{f}$};
+    \draw[->, dashed, thick] (C) -- (F) node[pos=0.55, right=0pt] {\scriptsize $\tilde{r}$};
+    \draw[dotted, gray!80!black] (F) -- (P);
+    \draw[very thick, red!75!black] (C) -- (P);
+    \pic[draw, angle radius=4.5mm, "{\scriptsize $\theta$}", angle eccentricity=1.55] {angle=X--C--F};
+    \pic[draw, angle radius=2.2mm] {right angle=F--P--O};
+    \fill (O) circle[radius=1.2pt];
+    \fill[blue!65!black] (C) circle[radius=1.2pt] node[below=2pt, blue!65!black] {\scriptsize $c^\star\tilde{g}$};
+    \fill[red!75!black] (P) circle[radius=1.2pt] node[below right=1pt and -2pt, red!75!black] {\scriptsize $c'\tilde{g}$};
+    \node[align=center, font=\scriptsize, anchor=north] at (1.75,-0.65)
+      {\textbf{Bad $Y$:} $Y<\frac12\normsq{g}$ (incl.\ $Y=0$)\\
+       tiny $\|\tilde{g}\|_2 \implies \frac{\|\tilde{r}\|_2}{\|\tilde{g}\|_2}$ blows up};
+  \end{scope}
+
+  % --- Panel 3: Bad Z ---
+  \begin{scope}[xshift=12.6cm]
+    \coordinate (O) at (0,0);
+    \coordinate (G) at (1.2,0);
+    \coordinate (C) at (1.8,0);
+    \coordinate (F) at (3.85,1.85);
+    \coordinate (P) at (3.85,0);
+    \coordinate (X) at (4.6,0);
+
+    \draw[gray!60] (-0.3,0) -- (4.7,0);
+    \draw[->, thick, blue!65!black] (O) -- (C);
+    \draw[->, very thick] (O) -- (G) node[midway, below=1pt] {\scriptsize $\tilde{g}$};
+    \draw[->, thick, teal!70!black] (O) -- (F) node[midway, above left=-1pt] {\scriptsize $\tilde{f}$};
+    \draw[->, dashed, thick] (C) -- (F) node[pos=0.6, below right=-2pt] {\scriptsize $\tilde{r}$};
+    \draw[dotted, gray!80!black] (F) -- (P);
+    \draw[very thick, red!75!black] (C) -- (P) node[midway, below=2pt, red!75!black] {\scriptsize $(c'-c^\star)\tilde{g}$};
+    \pic[draw, angle radius=5mm, "{\scriptsize $\theta$}", angle eccentricity=1.45] {angle=X--C--F};
+    \pic[draw, angle radius=2.2mm] {right angle=F--P--O};
+    \fill (O) circle[radius=1.2pt];
+    \fill[blue!65!black] (C) circle[radius=1.2pt] node[below left=1pt and -1pt, blue!65!black] {\scriptsize $c^\star\tilde{g}$};
+    \fill[red!75!black] (P) circle[radius=1.2pt] node[below right=1pt and 0pt, red!75!black] {\scriptsize $c'\tilde{g}$};
+    \node[align=center, font=\scriptsize, anchor=north] at (2.2,-0.65)
+      {\textbf{Bad $Z$:} $|Z|>\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2$\\
+       $\theta$ far from $90^\circ \implies$ large $|\cos\theta|$};
+  \end{scope}
+\end{tikzpicture}
+\end{minipage}\\[0.5em]
+\textit{Bound for $Y$:}\\[0.3em]
+$\displaystyle \E[Y] = \frac{1}{k}\sum_{j=1}^k \E[G_j^2] = \frac{1}{k}\sum_{j=1}^k \normsq{g} = \normsq{g}$
+\hfill{\footnotesize Linearity of $\E$, Solution 2.1}\\[0.4em]
+$\displaystyle \operatorname{Var}(Y) = \frac{1}{k^2}\sum_{j=1}^k \operatorname{Var}(G_j^2)
+\le \frac{1}{k^2}\sum_{j=1}^k \left(\E[G_j^2]^2 + \E[G_j^2]\E[G_j^2]\right) = \frac{2\|g\|_2^4}{k}$
+\hfill{\footnotesize\shortstack[r]{Indep.\ (\hyperlink{eq:lem1}{Lemma~1}),\\Solution 2.2}}\\[0.4em]
+$\displaystyle \Pr_\rho\!\left[Y < \frac{1}{2}\normsq{g}\right]
+= \Pr_\rho\!\left[\normsq{g} - Y > \frac{1}{2}\normsq{g}\right]
+\le \Pr_\rho\!\left[|Y - \E[Y]| \ge \frac{1}{2}\normsq{g}\right]$
+\hfill{\footnotesize $\E[Y]=\normsq{g}$}\\[0.4em]
+$\displaystyle \le \frac{\operatorname{Var}(Y)}{\left(\frac{1}{2}\normsq{g}\right)^2}
+\le \frac{2\|g\|_2^4 / k}{\frac{1}{4}\|g\|_2^4} = \frac{8}{k}$
+\hfill{\footnotesize Chebyshev ($g\ne 0$)}\\[0.5em]
+\textit{Bound for $Z$:}\\[0.3em]
+$\displaystyle \E[Z] = \frac{1}{k}\sum_{j=1}^k \E[G_j R_j] = \frac{1}{k}\sum_{j=1}^k g^\top r = 0$
+\hfill{\footnotesize Linearity of $\E$, Sol.\ 2.1, $r\perp g$}\\[0.4em]
+$\displaystyle \operatorname{Var}(Z) = \frac{1}{k^2}\sum_{j=1}^k \operatorname{Var}(G_j R_j)
+\le \frac{1}{k^2}\sum_{j=1}^k \left(\E[G_j R_j]^2 + \E[G_j^2]\E[R_j^2]\right) = \frac{\normsq{g}\normsq{r}}{k}$
+\hfill{\footnotesize\shortstack[r]{Indep.\ (\hyperlink{eq:lem1}{Lemma~1}),\\Sol.\ 2.1 \& 2.2}}\\[0.4em]
+Case distinction on $r$
+\begin{list}{}{\leftmargin=1.5em\rightmargin=1.5em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$r=0$}\\[0.3em]
+$\displaystyle R_j = 0\;\forall j \implies Z = 0 \implies \Pr_\rho\!\left[|Z| > \frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right] = \Pr_\rho[0 > 0] = 0 \le \frac{4}{\eps k}$
+\hfill{\footnotesize Zero-error case}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$r\ne 0$}\\[0.3em]
+$\displaystyle \Pr_\rho\!\left[|Z| > \frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right]
+\le \Pr_\rho\!\left[|Z - \E[Z]| \ge \frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right]$
+\hfill{\footnotesize $\E[Z]=0$}\\[0.4em]
+$\displaystyle \le \frac{\operatorname{Var}(Z)}{\left(\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right)^2}
+\le \frac{\normsq{g}\normsq{r}/k}{\frac{\eps}{4}\normsq{g}\normsq{r}} = \frac{4}{\eps k}$
+\hfill{\footnotesize Chebyshev ($g,r\ne 0$)}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\smallskip
+$\displaystyle \Pr_\rho\!\left[|c'-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right]
+\ge \Pr_\rho\!\left[Y\ge\frac{1}{2}\normsq{g}\ \land\ |Z|\le\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right]$
+\hfill{\footnotesize By event inclusion above}\\[0.4em]
+$\displaystyle = 1 - \Pr_\rho\!\left[Y<\frac{1}{2}\normsq{g}\ \lor\ |Z|>\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right]$
+\hfill{\footnotesize Complement, De Morgan}\\[0.4em]
+$\displaystyle \ge 1 - \Pr_\rho\!\left[Y<\frac{1}{2}\normsq{g}\right] - \Pr_\rho\!\left[|Z|>\frac{\sqrt{\eps}}{2}\|g\|_2\|r\|_2\right]$
+\hfill{\footnotesize Union bound}\\[0.4em]
+$\displaystyle \ge 1 - \frac{8}{k} - \frac{4}{\eps k} \ge 1 - \frac{12}{\eps k}$
+\hfill{\footnotesize Since $\eps\in(0,1)$}\\[0.4em]
+$\displaystyle 1 - \frac{12}{\eps k} \ge \frac{3}{4} \iff \frac{12}{\eps k} \le \frac{1}{4} \iff k \ge \frac{48}{\eps}$
+\hfill{\footnotesize Choose $k := \lceil 48/\eps\rceil \in O(1/\eps)$}\\[0.4em]
+$\displaystyle \implies \Pr_\rho\!\left[|c'-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right] \ge \frac{3}{4}$
+\hfill\eqtag{7}{7}\\[0.5em]
+\textbf{Median trick:}\\[0.3em]
+$\displaystyle I_s := \mathbf{1}\!\left[|c'^{(s)}-c^\star|>\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right]\ (s=1,\dots,t),\qquad I := \sum_{s=1}^t I_s$
+\hfill{\footnotesize Indicator that $c'^{(s)}$ is bad}\\[0.4em]
+$I_1,\dots,I_t$ independent
+\hfill{\footnotesize Independent seeds $\rho^{(s)}$, \hyperlink{eq:lem1}{Lemma~1}}\\[0.4em]
+$\displaystyle \forall\,s\in\{1,\dots,t\}\colon\ \Pr_\rho[I_s=1]\le\frac{1}{4}$
+\hfill{\footnotesize By \eqreflink{7}{7}}\\[0.4em]
+$\displaystyle I' \sim \operatorname{Bin}\!\left(t,\tfrac{1}{4}\right),\quad \E[I']=\frac{t}{4}$
+\hfill{\footnotesize Independent indicators; $I'$ dominates $I$}\\[0.4em]
+$\displaystyle \Pr_\rho\!\left[|\chat-c^\star|>\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right]
+\le \Pr_\rho\!\left[I \ge \frac{t}{2}\right]
+\le \Pr\!\left[I' \ge \frac{t}{2}\right]$
+\hfill{\footnotesize\shortstack[r]{Bad median $\implies \ge t/2$ bad;\\$I'$ dominates $I$}}\\[0.4em]
+$\displaystyle = \Pr\!\left[I' \ge (1+1)\,\E[I']\right] \le e^{-\E[I']/3} = e^{-t/12}$
+\hfill{\footnotesize Chernoff (indep.\ $\{0,1\}$, $\E[I']=t/4$)}\\[0.4em]
+$\displaystyle e^{-t/12} \le \delta \iff t \ge 12\ln(1/\delta)$
+\hfill{\footnotesize Choose $t := \lceil 12\ln(1/\delta)\rceil \in O(\log(1/\delta))$}\\[0.4em]
+$\displaystyle \implies \Pr_\rho\!\left[\normsq{f-\chat g}\le(1+\eps)\min_{c\in\R}\normsq{f-cg}\right]
+= \Pr_\rho\!\left[|\chat-c^\star|\le\sqrt{\eps}\,\frac{\|r\|_2}{\|g\|_2}\right] \ge 1-\delta$
+\hfill{\footnotesize\shortstack[r]{By \eqreflink{6}{6} and\\complement}}\quad$\square$
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\medskip
+\noindent\textbf{Update time $T_{\mathrm{upd}}(A^{++})$ and space $|A^{++}|$}\\[0.3em]
+Only the $k\cdot t$ parallel instances of $A$ run during the single pass over the stream; $A^+$ and $A^{++}$ are evaluated only at query time (end of stream).\\[0.4em]
+$\displaystyle T_{\mathrm{upd}}(A) = T_{\mathrm{counter}} + T_{\mathrm{eval}} = 1 + O(1) = O(1)$
+\hfill{\footnotesize Per sale, per instance of $A$}\\[0.4em]
+$\displaystyle T_{\mathrm{upd}}(A^{++}) = k\cdot t\cdot T_{\mathrm{upd}}(A) \in O(k\cdot t) = O\!\left(\frac{\log(1/\delta)}{\eps}\right)$
+\hfill{\footnotesize $k=\lceil 48/\eps\rceil$, $t=\lceil 12\ln(1/\delta)\rceil$}\\[0.5em]
+$\displaystyle |A| = |A_{\mathrm{state}}| + |\rho_A| = \underbrace{|G| + |F|}_{O(\log M)} + \underbrace{|\sigma|}_{O(\log n)} \in O(\log n + \log M)\ \text{bits}$
+\hfill{\footnotesize Counters $G,F\in[-M,M]$ and seed $\sigma$}\\[0.4em]
+$\displaystyle |c'^{(s)}| = |kX^{(s)}| + |kY^{(s)}| \in O(\log(kM^2)) = O(\log k + \log M)\ \text{bits}$
+\hfill{\footnotesize\shortstack[r]{$c'^{(s)}=\frac{kX^{(s)}}{kY^{(s)}}$,\\$|kX^{(s)}|,|kY^{(s)}|\le kM^2$}}\\[0.4em]
+$\displaystyle |A^{++}| = \underbrace{k\cdot t\cdot |A|}_{O(kt(\log n+\log M))} + \underbrace{\sum_{s=1}^t |c'^{(s)}|}_{O(t(\log k+\log M))}$
+\hfill{\footnotesize $k\cdot t$ instances of $A$ and $t$ values $c'^{(s)}$}\\[0.4em]
+$\displaystyle \in O\!\left(\frac{\log(1/\delta)}{\eps}(\log n + \log M)\right)\ \text{bits}$
+\hfill{\footnotesize Since $\log k \le k$}\quad$\square$
+
+\bigskip
+\noindent\textbf{Appendix}\\[0.4em]
+\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:lem0}{}}\textbf{Lemma 0 (Expectation of a product of independent random variables)}\\[0.4em]
+$Y_1,\dots,Y_k\ \text{discrete independent random variables}
+\implies \displaystyle \E\!\left[\prod_{r=1}^k Y_r\right]=\prod_{r=1}^k \E[Y_r]$\\[0.4em]
+\textit{Proof.}\\[0.4em]
+$\displaystyle \E\!\left[\prod_{r=1}^k Y_r\right]
+=\sum_{x} x\,\Pr\!\left[\prod_{r=1}^k Y_r = x\right]$
+\hfill{\footnotesize By definition of $\E$}\\[0.4em]
+$\displaystyle =\sum_{x} x\sum_{\substack{y_1,\dots,y_k\\ y_1\cdots y_k = x}}\Pr\!\left[\bigwedge_{r=1}^k Y_r=y_r\right]$
+\hfill{\footnotesize Partition into disjoint tuples}\\[0.4em]
+$\displaystyle =\sum_{y_1,\dots,y_k}\left(\prod_{r=1}^k y_r\right)\Pr\!\left[\bigwedge_{r=1}^k Y_r=y_r\right]$
+\hfill{\footnotesize Substitute $x=\prod_{r=1}^k y_r$ and merge sums}\\[0.4em]
+$\displaystyle =\sum_{y_1,\dots,y_k}\prod_{r=1}^k y_r\Pr[Y_r=y_r]$
+\hfill{\footnotesize Independence of $Y_1,\dots,Y_k$}\\[0.4em]
+$\displaystyle =\prod_{r=1}^k\sum_{y_r}y_r\Pr[Y_r=y_r]
+=\prod_{r=1}^k\E[Y_r]$
+\hfill{\footnotesize Factor sums}\quad$\square$
+
+\medskip
+\noindent\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:lem1}{}}\textbf{Lemma 1 (Functions of independent random variables)}\\
+{\footnotesize(Also mentioned by Teaching Assistant Nicolas Schanz in Exercise 06, Week 6.)}\\[0.4em]
+$X_1,\dots,X_k\ \text{discrete independent random variables},\quad
+g_1,\dots,g_k\ \text{deterministic functions}$\\[0.3em]
+$\implies g_1(X_1),\dots,g_k(X_k)\ \text{discrete independent random variables}$\\[0.4em]
+\textit{Proof.}\\[0.4em]
+$\displaystyle \Pr\!\left[\bigwedge_{r=1}^k g_r(X_r)=a_r\right]$\\[0.4em]
+$\displaystyle =\Pr\!\left[\bigwedge_{r=1}^k X_r\in g_r^{-1}(a_r)\right]$
+\hfill{\footnotesize Preimage $g_r^{-1}(a_r)=\{x\colon g_r(x)=a_r\}$}\\[0.4em]
+$\displaystyle =\Pr\!\left[\bigwedge_{r=1}^k \bigvee_{x_r\in g_r^{-1}(a_r)} (X_r=x_r)\right]$
+\hfill{\footnotesize Definition of $\in$}\\[0.4em]
+$\displaystyle =\Pr\!\left[\bigvee_{x_1\in g_1^{-1}(a_1)}\cdots\bigvee_{x_k\in g_k^{-1}(a_k)}\bigwedge_{r=1}^k (X_r=x_r)\right]$
+\hfill{\footnotesize Distribute $\land$ over $\lor$}\\[0.4em]
+$\displaystyle =\sum_{x_1\in g_1^{-1}(a_1)}\cdots\sum_{x_k\in g_k^{-1}(a_k)}\Pr\!\left[\bigwedge_{r=1}^k X_r=x_r\right]$
+\hfill{\footnotesize Disjoint events}\\[0.4em]
+$\displaystyle =\sum_{x_1\in g_1^{-1}(a_1)}\cdots\sum_{x_k\in g_k^{-1}(a_k)}\prod_{r=1}^k\Pr[X_r=x_r]$
+\hfill{\footnotesize Independence of $X_1,\dots,X_k$}\\[0.4em]
+$\displaystyle =\prod_{r=1}^k\sum_{x_r\in g_r^{-1}(a_r)}\Pr[X_r=x_r]$
+\hfill{\footnotesize Factor sums}\\[0.4em]
+$\displaystyle =\prod_{r=1}^k\Pr\!\left[\bigvee_{x_r\in g_r^{-1}(a_r)} (X_r=x_r)\right]$
+\hfill{\footnotesize Disjoint events}\\[0.4em]
+$\displaystyle =\prod_{r=1}^k\Pr[X_r\in g_r^{-1}(a_r)]$
+\hfill{\footnotesize Definition of $\in$}\\[0.4em]
+$\displaystyle =\prod_{r=1}^k\Pr[g_r(X_r)=a_r]$
+\hfill{\footnotesize Preimage}\quad$\square$
+
+\medskip
+\noindent\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:cor1}{}}\textbf{Corollary 1}\\[0.4em]
+$\displaystyle \E\!\left[\prod_{r=1}^k g_r(X_r)\right]=\prod_{r=1}^k \E[g_r(X_r)]$
+\hfill{\footnotesize By \hyperlink{eq:lem1}{Lemma~1} and \hyperlink{eq:lem0}{Lemma~0}}\quad$\square$
+
+\end{document}

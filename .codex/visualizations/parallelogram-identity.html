@@ -1,0 +1,39 @@
+<div id="parallelogram-identity-diagram">
+  <style>
+    #parallelogram-identity-diagram svg {
+      display: block;
+      width: 100%;
+      max-width: 460px;
+      margin-inline: auto;
+      color: var(--foreground, currentColor);
+    }
+    #parallelogram-identity-diagram .sum {
+      color: var(--viz-series-1, var(--chart-1, var(--foreground)));
+    }
+    #parallelogram-identity-diagram .difference {
+      color: var(--viz-series-2, var(--chart-2, var(--foreground)));
+    }
+  </style>
+  <svg viewBox="0 0 374 242" role="img" aria-labelledby="parallelogram-title parallelogram-description">
+    <title id="parallelogram-title">The diagonals of a parallelogram formed by u and v</title>
+    <desc id="parallelogram-description">The vectors u and v start at the lower-left corner. The solid diagonal shows u plus v, and the dashed diagonal goes from the tip of v to the tip of u and shows u minus v.</desc>
+    <defs>
+      <marker id="parallelogram-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" fill="context-stroke"/>
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M149 60 H305 L245 204" opacity=".38"/>
+      <path d="M89 204 H245" marker-end="url(#parallelogram-arrow)"/>
+      <path d="M89 204 L149 60" marker-end="url(#parallelogram-arrow)"/>
+    </g>
+    <path class="sum" d="M89 204 L305 60" fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#parallelogram-arrow)"/>
+    <path class="difference" d="M149 60 L245 204" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#parallelogram-arrow)"/>
+    <g fill="currentColor" font-family="var(--font-sans, sans-serif)" font-size="17">
+      <text x="167" y="225" text-anchor="middle">uᵢ</text>
+      <text x="109" y="128" text-anchor="end">vⱼ</text>
+      <text class="sum" fill="currentColor" x="222" y="98" text-anchor="middle">uᵢ + vⱼ</text>
+      <text class="difference" fill="currentColor" x="259" y="159" text-anchor="middle">uᵢ − vⱼ</text>
+    </g>
+  </svg>
+</div>

@@ -1,0 +1,350 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\eqtag}[2]{\text{\raisebox{\ht\strutbox}[0pt][0pt]{\hypertarget{eq:#1}{}}}\ensuremath{(#2)}}
+\newcommand{\eqreflink}[2]{\hyperlink{eq:#1}{\ensuremath{(#2)}}}
+
+\title{\huge Planning next month's collections}
+\author{\normalsize Klevis Imeri}
+\date{\normalsize November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+$G=(V,E,w)$\quad connected, undirected graph,\quad $n=|V|\ge 2$,\quad $w:E\to\R_{>0}$\\[0.3em]
+$Q=(r,U,a,b)$\quad request:\\[0.2em]
+\hspace*{1em}$r\in V$\quad depot\\[0.2em]
+\hspace*{1em}$U\subseteq V\setminus\{r\}$\quad collection sites\\[0.2em]
+\hspace*{1em}$\forall\,v\in U\colon\ a_v,b_v\in[0,1]$\quad amounts of paper and glass at site $v$\\[0.3em]
+$\{(B_j,W_j)\}_{j=1}^\ell$\quad feasible solution s.t\\[0.2em]
+\hspace*{1em}1.\ $\displaystyle\bigsqcup_{j=1}^\ell B_j = U$,\quad $\forall\,j\in[\ell]\colon\ W_j$ closed walk in $G$ from $r$,\quad $B_j\subseteq V(W_j)$\\[0.2em]
+\hspace*{1em}2.\ $\displaystyle\forall\,j\in[\ell]\colon\ \sum_{v\in B_j} a_v \le 1\ \land\ \sum_{v\in B_j} b_v \le 1$\\[0.3em]
+$\displaystyle\OPT_G(Q) = \min_{\{(B_j,W_j)\}_{j=1}^\ell} \sum_{j=1}^\ell w(W_j)$
+
+\smallskip
+\noindent
+$\mathcal{S}(G)$\quad tree sampler,\quad $T_{\mathcal{S}}(G)\in\mathrm{poly}(|G|)$:\\[0.2em]
+\hspace*{1em}$T \gets \mathcal{S}(G)$,\quad $T \sim \mathcal{D}_G$,\quad $V\subseteq V(T)$\\[0.2em]
+\hspace*{1em}$T_1,\dots,T_k \gets \mathcal{S}(G)\implies T_1,\dots,T_k \overset{\mathrm{iid}}{\sim} \mathcal{D}_G$\\[0.2em]
+\hspace*{1em}$\alpha = O(\log n)$,\quad $\forall\,u,v\in V\colon\quad d_G(u,v)\le d_T(u,v),\quad \E_{T\sim\mathcal{D}_G}[d_T(u,v)]\le \alpha\,d_G(u,v)$
+
+\smallskip
+\noindent
+1.\quad $G=T_r$ (rooted at $r$).\quad $\ALG_{T_r}(Q)$:
+\begin{enumerate}[itemsep=1pt, topsep=2pt, leftmargin=2em, label=(\roman*)]
+\item Order $U$ by first visits in a DFS traversal of $T_r$ from $r$.
+\item Greedily partition this order into maximal consecutive blocks with $\sum_{v\in B} a_v\le 1$ and $\sum_{v\in B} b_v\le 1$.
+\item For each block $B$, make a trip traversing the minimal subtree of $T_r$ containing $\{r\}\cup B$.
+\end{enumerate}
+\hspace*{1em}Prove $\ALG_{T_r}(Q)\le 6\,\OPT_{T_r}(Q)$.
+
+\smallskip
+\noindent
+2.\quad $\forall\,Q$ ($\Pr[Q_{\mathrm{in}}=Q\mid\rho]=\Pr[Q_{\mathrm{in}}=Q]$),\ $\forall\,\delta\in(0,1)$:\ give $A$ s.t\\[0.2em]
+\hspace*{1em}$\{(B_j,W_j)\}_{j=1}^\ell \gets A(G,Q,\delta;\rho)$\\[0.2em]
+\hspace*{1em}$T_A(G,Q,\delta)\in\mathrm{poly}(|G|,|Q|,\log(1/\delta))$,\quad calls to $\mathcal{S}(G)$ in $O(\log(1/\delta))$\\[0.2em]
+\hspace*{1em}$\displaystyle \Pr_\rho\!\left[\ALG_G(Q)\le 12\alpha\,\OPT_G(Q)\right]\ge 1-\delta$.
+
+\smallskip
+\noindent
+3.\quad $\forall\,\delta\in(0,1)$:\ $\mathcal{L}=(T^{(1)},\dots,T^{(m)})$,\quad $T^{(i)}\overset{\mathrm{iid}}{\sim}\mathcal{D}_G$,\quad $m\in O(n\log n + \log(1/\delta))$ s.t
+\[
+\Pr_{\mathcal{L}}\!\left[\forall\,Q\colon\ \min_{T\in\mathcal{L}} \OPT_T(Q) \le 2\alpha\,\OPT_G(Q)\right] \ge 1-\delta.
+\]
+
+\medskip
+\noindent\textbf{Solution 1}\\[0.3em]
+$(u_1,\dots,u_{|U|})$\quad order of $U$ by first visit in a DFS of $T_r$ from $r$\\[0.2em]
+$B_1,\dots,B_\ell$\quad greedy maximal consecutive blocks of $\ALG_{T_r}(Q)$,\quad $u_{s_j}$ first site of $B_j$\\[0.2em]
+$T_j$\quad minimal subtree of $T_r$ containing $\{r\}\cup B_j$ ($j\in[\ell]$)\\[0.2em]
+$B_1^\star,\dots,B_{\ell^\star}^\star$\quad site blocks of an optimal solution $\OPT_{T_r}(Q)$\\[0.2em]
+$T_e$\quad subtree of $T_r$ below edge $e\in E(T_r)$ (component of $T_r\setminus\{e\}$ not containing $r$)\\[0.2em]
+$U_e := U\cap V(T_e)$\quad collection sites in $T_e$\\[0.2em]
+$t_e^{\ALG} := \big|\{j\in[\ell]\colon B_j\cap U_e\ne\emptyset\}\big|$,\qquad
+$t_e^{\OPT} := \big|\{j\in[\ell^\star]\colon B_j^\star\cap U_e\ne\emptyset\}\big|$
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  % Shaded U_e region spanning from inside B_p to inside B_q
+  \fill[teal!14] (3.1,0) rectangle (11.5,0.85);
+
+  % Outer strip for DFS order u_1 ... u_{|U|}
+  \draw[thick] (0,0) rectangle (14.4,0.85);
+
+  % Block vertical dividers
+  \draw[thick] (1.6,0) -- (1.6,0.85);
+  \draw[thick] (4.0,0) -- (4.0,0.85);
+  \draw[thick] (6.1,0) -- (6.1,0.85);
+  \draw[thick] (8.1,0) -- (8.1,0.85);
+  \draw[thick] (10.2,0) -- (10.2,0.85);
+  \draw[thick] (12.8,0) -- (12.8,0.85);
+
+  % Dashed vertical boundaries of U_e inside B_p and B_q
+  \draw[dashed, thick, teal!75!black] (3.1,-0.12) -- (3.1,1.02);
+  \draw[dashed, thick, teal!75!black] (11.5,-0.12) -- (11.5,1.02);
+
+  % Block labels inside strip
+  \node at (0.8,0.425) {\small $\cdots$};
+  \node at (2.35,0.425) {\small $B_p$};
+  \node at (5.05,0.425) {\small $B_{p+1}$};
+  \node at (7.1,0.425) {\small $\cdots$};
+  \node at (9.15,0.425) {\small $B_{q-1}$};
+  \node at (12.15,0.425) {\small $B_q$};
+  \node at (13.6,0.425) {\small $\cdots$};
+
+  % Left/right endpoints of DFS order
+  \node[left=4pt] at (0,0.425) {\small $u_1$};
+  \node[right=4pt] at (14.4,0.425) {\small $u_{|U|}$};
+
+  % Highlight first site u_{s_q} of B_q inside U_e
+  \fill[red!75!black] (10.55,0.425) circle[radius=1.8pt];
+  \node[below=10pt, red!75!black] at (10.55,0) {\scriptsize $u_{s_q}\in U_e$};
+  \draw[->, thin, red!75!black] (10.55,-0.32) -- (10.55,0.28);
+
+  % Top brace for U_e
+  \draw[decorate, decoration={brace, amplitude=6pt}, thick, teal!75!black]
+    (3.1,1.08) -- (11.5,1.08)
+    node[midway, above=7pt, teal!75!black] {\small $U_e$ (contiguous DFS interval of subtree $T_e$)};
+
+  % Bottom brace for strictly inner blocks B_{p+1} ... B_{q-1}
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, blue!65!black]
+    (4.0,-0.18) -- (10.2,-0.18)
+    node[midway, below=7pt, blue!65!black] {\small $t_e^{\ALG}-2$ inner blocks $\subseteq U_e$};
+
+  % Bottom outer brace for all t_e^{ALG} blocks touching U_e
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick]
+    (1.6,-0.92) -- (12.8,-0.92)
+    node[midway, below=7pt] {\small $t_e^{\ALG} = q-p+1$ blocks intersecting $U_e$};
+\end{tikzpicture}
+\end{center}
+
+\noindent\textit{Intuition:} We bound $t_e^{\ALG} \le 6\,t_e^{\OPT}$ for one edge $e\in E(T_r)$ and then sum over all edges. To bound an edge, we use bin-packing capacity bounds and compare them with $t_e^{\OPT}$.\\[0.4em]
+Fix $e\in E(T_r)$. Case distinction on $U_e$
+\begin{list}{}{\leftmargin=1em\rightmargin=1em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U_e = \emptyset$}\\[0.3em]
+$t_e^{\ALG} = 0 = t_e^{\OPT} \implies t_e^{\ALG} \le 6\,t_e^{\OPT}$
+\hfill{\footnotesize No site in $T_e$}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U_e \ne \emptyset$}\\[0.3em]
+$\displaystyle t_e^{\OPT} \ge 1$
+\hfill{\footnotesize $U_e\ne\emptyset$, $\forall\,v\in U_e$ visited from $r$ via $e$}\\[0.4em]
+$\displaystyle \sum_{v\in U_e} a_v \le t_e^{\OPT},\qquad \sum_{v\in U_e} b_v \le t_e^{\OPT}$
+\hfill{\footnotesize Capacity $\le 1$ per trip (same as bin packing)}\quad\eqtag{1}{1}\\[0.5em]
+DFS finishes $T_e$ before leaving $\implies U_e$ is contiguous in $(u_1,\dots,u_{|U|})$, so the blocks intersecting $U_e$ are consecutive: $B_p, B_{p+1}, \dots, B_q$ ($t_e^{\ALG} = q - p + 1$).\\[0.4em]
+Case distinction on $t_e^{\ALG}$
+\begin{list}{}{\leftmargin=1.5em\rightmargin=1.5em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$t_e^{\ALG} \le 2$}\\[0.3em]
+$t_e^{\ALG} \le 2 \le 6\,t_e^{\OPT}$
+\hfill{\footnotesize Since $t_e^{\OPT}\ge 1$}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$t_e^{\ALG} \ge 3$}\\[0.3em]
+$\displaystyle \forall\,j\in\{p+1,\dots,q-1\}\colon\ B_j \cup \{u_{s_{j+1}}\} \subseteq U_e$
+\hfill{\footnotesize\shortstack[r]{Inner blocks, $u_{s_q}\in U_e$ since\\$B_q\cap U_e\ne\emptyset$ and $U_e$ contiguous}}\\[0.4em]
+$\displaystyle \forall\,j\in\{p+1,\dots,q-1\}\colon\ \sum_{v\in B_j\cup\{u_{s_{j+1}}\}} a_v > 1\ \lor\ \sum_{v\in B_j\cup\{u_{s_{j+1}}\}} b_v > 1$
+\hfill{\footnotesize Greedy maximality}\\[0.4em]
+$\displaystyle \implies 1 < \sum_{v\in B_j\cup\{u_{s_{j+1}}\}} (a_v + b_v)$\\[0.4em]
+$\displaystyle t_e^{\ALG} - 2 = \sum_{j=p+1}^{q-1} 1 < \sum_{j=p+1}^{q-1}\sum_{v\in B_j\cup\{u_{s_{j+1}}\}} (a_v + b_v) \le 2\sum_{v\in U_e} (a_v + b_v)$
+\hfill{\footnotesize\shortstack[r]{Uncut blocks in $U_e$\\each $v\in U_e$ counted $\le 2\times$}}\\[0.4em]
+$\displaystyle t_e^{\ALG} < 2 + 2\sum_{v\in U_e} a_v + 2\sum_{v\in U_e} b_v \le 2\,t_e^{\OPT} + 2\,t_e^{\OPT} + 2\,t_e^{\OPT} = 6\,t_e^{\OPT}$
+\hfill{\footnotesize\shortstack[r]{Move $-2$ to RHS\\by \eqreflink{1}{1}}}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\smallskip
+\noindent
+Summing over all $e\in E(T_r)$:\\[0.3em]
+$\displaystyle \ALG_{T_r}(Q) = \sum_{e\in E(T_r)} 2\,w(e)\,t_e^{\ALG}$
+\hfill{\footnotesize Each $W_j$ traverses $T_j$ twice}\\[0.4em]
+$\displaystyle \le \sum_{e\in E(T_r)} 2\,w(e)\cdot 6\,t_e^{\OPT} = 6\sum_{e\in E(T_r)} 2\,w(e)\,t_e^{\OPT}$
+\hfill{\footnotesize By $t_e^{\ALG}\le 6\,t_e^{\OPT}$ ($\forall\,e\in E(T_r)$)}\\[0.4em]
+$\displaystyle \le 6\,\OPT_{T_r}(Q)$
+\hfill{\footnotesize Each $W_j^\star$ with $B_j^\star\cap U_e\ne\emptyset$ crosses $e$ at least twice}\quad$\square$
+
+\bigskip
+\noindent\textbf{Solution 2}\\[0.3em]
+\textit{Intuition:} From $G$ we sample probabilistic tree embeddings $T \gets \mathcal{S}(G)$ and run the algorithm of Part 1 on each $T$. We use expected stretch $\alpha$ to bound $\E[\OPT_T(Q)]\le \alpha\,\OPT_G(Q)$, then Markov's inequality and the minimum trick to boost the success probability to $1-\delta$. Finally, we drop non-site vertices from each walk on $T$ and map it back to $G$ using shortest paths in $G$ between consecutive collection sites. By noncontraction, mapping $T\to G$ does not increase cost ($w(\mathcal{C}^{(i)})\le \ALG_{T_r^{(i)}}(Q)$).
+
+\begin{algorithm}[H]
+\caption{$A_0(G, Q, P_G; \rho_i)$}
+\begin{algorithmic}
+\State $T \gets \mathcal{S}(G)$ \Comment{Sample tree embedding $T \sim \mathcal{D}_G$}
+\State $\{(B_j, \widetilde{W}_j)\}_{j=1}^{\ell} \gets \ALG_{T_r}(Q)$ \Comment{Part 1 on $T$ rooted at $r$}
+\For{$j = 1, \dots, \ell$}
+  \State $(x_1, \dots, x_{|B_j|}) \gets$ sites of $B_j$ in first-visit order along $\widetilde{W}_j$
+  \State $x_0 \gets r,\quad x_{|B_j|+1} \gets r$
+  \State $W_j \gets P_G(x_0, x_1) \circ P_G(x_1, x_2) \circ \dots \circ P_G(x_{|B_j|}, x_{|B_j|+1})$ \Comment{Concatenate shortest paths in $G$}
+\EndFor
+\State \Return $\mathcal{C} := \{(B_j, W_j)\}_{j=1}^{\ell}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$A(G, Q, \delta; \rho)$}
+\begin{algorithmic}
+\If{$U = \emptyset$}
+  \State \Return $\emptyset$
+\EndIf
+\State $P_G \gets \mathrm{APSP}(G)$ \Comment{All-pairs shortest paths via $n$ Dijkstra runs ($w>0$)}
+\For{$i = 1, \dots, k$} \Comment{$k = \lceil\log_2(1/\delta)\rceil \in O(\log(1/\delta))$}
+  \State $\mathcal{C}^{(i)} \gets A_0(G, Q, P_G; \rho_i)$ \Comment{Independent runs, $T^{(i)} \overset{\mathrm{iid}}{\sim} \mathcal{D}_G$}
+\EndFor
+\State \Return $\arg\min_{\mathcal{C}\in\{\mathcal{C}^{(1)},\dots,\mathcal{C}^{(k)}\}} w(\mathcal{C})$
+\end{algorithmic}
+\end{algorithm}
+
+\noindent
+Case distinction on $U$
+\begin{list}{}{\leftmargin=1em\rightmargin=1em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U = \emptyset$}\\[0.3em]
+$\ALG_G(Q) = 0 = 12\alpha\,\OPT_G(Q)$
+\hfill{\footnotesize Algorithm 2 returns $\emptyset$}\\[0.3em]
+$\displaystyle \implies \Pr_\rho\!\left[\ALG_G(Q) \le 12\alpha\,\OPT_G(Q)\right] = 1 \ge 1-\delta$
+\hfill{\footnotesize $\forall\,\delta\in(0,1)$}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U \ne \emptyset$}\\[0.3em]
+$\OPT_G(Q) > 0$
+\hfill{\footnotesize Since $w > 0$ and $U\subseteq V\setminus\{r\}$}\\[0.4em]
+\textbf{Feasibility:}\\[0.2em]
+(a)\ $\displaystyle \forall\,i\in[k]\colon\ \bigsqcup_{j=1}^{\ell_i} B_j^{(i)} = U,\quad \forall\,j\in[\ell_i]\colon\ \sum_{v\in B_j^{(i)}} a_v \le 1,\ \sum_{v\in B_j^{(i)}} b_v \le 1$
+\hfill{\footnotesize Disjoint partition, Part 1}\\[0.3em]
+(b)\ $\forall\,i\in[k],\,j\in[\ell_i]\colon\ W_j^{(i)}$ closed walk in $G$ from $r$ with $B_j^{(i)}\subseteq V(W_j^{(i)})$
+\hfill{\footnotesize By Algorithm 1}\\[0.3em]
+$\text{(a)}\land\text{(b)} \implies \forall\,i\in[k]\colon\ \mathcal{C}^{(i)}$ feasible in $G$\\[0.5em]
+\textbf{Mapping $T^{(i)} \to G$ does not increase cost:}\\[0.2em]
+$\displaystyle w_G(W_j^{(i)}) = \sum_{s=0}^{|B_j^{(i)}|} d_G(x_s, x_{s+1}) \le \sum_{s=0}^{|B_j^{(i)}|} d_{T^{(i)}}(x_s, x_{s+1}) \le w_{T^{(i)}}(\widetilde{W}_j^{(i)})$
+\hfill{\footnotesize\shortstack[r]{Noncontraction ($d_G\le d_{T^{(i)}}$)\\subwalk $\ge d_{T^{(i)}}(x_s,x_{s+1})$}}\\[0.4em]
+$\displaystyle w(\mathcal{C}^{(i)}) = \sum_{j=1}^{\ell_i} w_G(W_j^{(i)}) \le \sum_{j=1}^{\ell_i} w_{T^{(i)}}(\widetilde{W}_j^{(i)}) = \ALG_{T_r^{(i)}}(Q) \le 6\,\OPT_{T^{(i)}}(Q)$
+\hfill{\footnotesize By Solution 1}\quad\eqtag{2}{2}\\[0.5em]
+\textbf{Expected stretch of $\OPT_T(Q)$ compared to $\OPT_G(Q)$:}\\[0.2em]
+Replace every edge $(u,v)$ along optimal walks $W_j^\star$ in $G$ with the unique $u$--$v$ path in $T$ (feasible on $T$):\\[0.3em]
+$\displaystyle \OPT_T(Q) \le \sum_{j=1}^{\ell^\star}\sum_{(u,v)\in W_j^\star} d_T(u,v)$
+\hfill{\footnotesize Min over feasible solutions on $T$}\\[0.4em]
+$\displaystyle \E_{T\sim\mathcal{D}_G}[\OPT_T(Q)] \le \sum_{j=1}^{\ell^\star}\sum_{(u,v)\in W_j^\star} \E_{T\sim\mathcal{D}_G}[d_T(u,v)]$
+\hfill{\footnotesize Linearity of $\E$}\\[0.4em]
+$\displaystyle \le \sum_{j=1}^{\ell^\star}\sum_{(u,v)\in W_j^\star} \alpha\,d_G(u,v) \le \alpha\sum_{j=1}^{\ell^\star}\sum_{(u,v)\in W_j^\star} w(u,v) = \alpha\,\OPT_G(Q)$
+\hfill{\footnotesize\shortstack[r]{Expected stretch $\alpha$,\\$d_G(u,v)\le w(u,v)$}}\quad\eqtag{3}{3}\\[0.5em]
+\textbf{Probability bound (Markov + minimum trick):}\\[0.2em]
+For each $i\in[k]$:\\[0.2em]
+$\displaystyle \Pr\!\left[w(\mathcal{C}^{(i)}) > 12\alpha\,\OPT_G(Q)\right]
+\le \Pr\!\left[6\,\OPT_{T^{(i)}}(Q) > 12\alpha\,\OPT_G(Q)\right]$
+\hfill{\footnotesize By \eqreflink{2}{2}}\\[0.4em]
+$\displaystyle = \Pr\!\left[\OPT_{T^{(i)}}(Q) > 2\alpha\,\OPT_G(Q)\right]
+\le \Pr\!\left[\OPT_{T^{(i)}}(Q) \ge 2\alpha\,\OPT_G(Q)\right]$\\[0.4em]
+$\displaystyle \le \frac{\E[\OPT_{T^{(i)}}(Q)]}{2\alpha\,\OPT_G(Q)}
+\le \frac{\alpha\,\OPT_G(Q)}{2\alpha\,\OPT_G(Q)} = \frac{1}{2}$
+\hfill{\footnotesize\shortstack[r]{Markov ($\OPT_{T^{(i)}}(Q)\ge 0$,\\$2\alpha\,\OPT_G(Q)>0$) and \eqreflink{3}{3}}}\\[0.4em]
+$\displaystyle \ALG_G(Q) = \min_{i\in[k]} w(\mathcal{C}^{(i)})$
+\hfill{\footnotesize By Algorithm 2}\\[0.4em]
+$\displaystyle \Pr_\rho\!\left[\ALG_G(Q) > 12\alpha\,\OPT_G(Q)\right]
+= \Pr_\rho\!\left[\forall\,i\in[k]\colon\ w(\mathcal{C}^{(i)}) > 12\alpha\,\OPT_G(Q)\right]$
+\hfill{\footnotesize\shortstack[r]{Minimum fails\\iff all $k$ fail}}\\[0.4em]
+$\displaystyle = \prod_{i=1}^k \Pr\!\left[w(\mathcal{C}^{(i)}) > 12\alpha\,\OPT_G(Q)\right]
+\le \left(\frac{1}{2}\right)^k = 2^{-k}$
+\hfill{\footnotesize Independent calls $T^{(1)},\dots,T^{(k)}\overset{\mathrm{iid}}{\sim}\mathcal{D}_G$}\\[0.4em]
+$\displaystyle 2^{-k} \le \delta \iff k \ge \log_2(1/\delta)$
+\hfill{\footnotesize Holds for $k = \lceil\log_2(1/\delta)\rceil \in O(\log(1/\delta))$}\\[0.4em]
+$\displaystyle \implies \Pr_\rho\!\left[\ALG_G(Q) \le 12\alpha\,\OPT_G(Q)\right] \ge 1-\delta$
+\hfill{\footnotesize Complement}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\medskip
+\noindent\textbf{Sampler calls and running time}\\[0.3em]
+Calls to $\mathcal{S}(G)$: $k = \lceil\log_2(1/\delta)\rceil \in O(\log(1/\delta))$
+\hfill{\footnotesize One call per loop iteration}\\[0.4em]
+$T_{\mathcal{S}}(G)\in\mathrm{poly}(|G|) \implies |T|\in\mathrm{poly}(|G|)$
+\hfill{\footnotesize Output size $\le$ runtime}\\[0.4em]
+$\displaystyle T_{A_0}(G,Q,P_G)
+= \underbrace{T_{\mathcal{S}}(G)}_{\mathrm{poly}(|G|)}
++ \underbrace{T_{\mathrm{DFS}}(T)}_{O(|T|)}
++ \underbrace{T_{\mathrm{greedy}}(Q)}_{O(|Q|)}
++ \underbrace{T_{\mathrm{map}}(G,Q)}_{O(|G|^2)}
+\in \mathrm{poly}(|G|,|Q|)$
+\hfill{\footnotesize\shortstack[r]{$\sum_j(|B_j|+1)\le 2|G|$\\paths, each $<|G|$ edges}}\\[0.4em]
+$\displaystyle T_A(G,Q,\delta)
+= \underbrace{T_{\mathrm{APSP}}(G)}_{\substack{n\text{ Dijkstra runs}\\ \mathrm{poly}(|G|)}}
++ \underbrace{k}_{O(\log(1/\delta))}\!\cdot\!\underbrace{T_{A_0}(G,Q,P_G)}_{\mathrm{poly}(|G|,|Q|)}
+\in \mathrm{poly}(|G|,|Q|,\log(1/\delta))$
+\hfill$\square$
+
+\bigskip
+\noindent\textbf{Solution 3}\\[0.3em]
+\textit{Intuition:} There are infinitely many requests $Q=(r,U,a,b)$ because $a_v,b_v\in[0,1]$ are continuous, so we cannot union-bound over all $Q$ directly. However, once the depot $r$ and the block partition $\mathcal{B}$ of $U$ are fixed, optimal walks and their lifted costs in $T$ do not depend on $a_v,b_v$. There are at most $n^n$ such discrete pairs $(r,\mathcal{B})$, so a union bound over them needs only $m = O(n\log n + \log(1/\delta))$ trees.\\[0.4em]
+$\mathcal{F} := \big\{(r,\mathcal{B}) \colon r\in V,\ \mathcal{B}=\{B_1,\dots,B_\ell\}\text{ partition of a nonempty }U\subseteq V\setminus\{r\}\text{ into nonempty blocks}\big\}$\\[0.3em]
+$\displaystyle w_H^\star(r,\mathcal{B}) := \min_{\substack{W_1,\dots,W_\ell\text{ closed walks in }H\text{ from }r\\ B_j\subseteq V(W_j)\ (\forall\,j\in[\ell])}} \sum_{j=1}^\ell w_H(W_j)$
+\hfill{\footnotesize Minimum total walk weight for $(r,\mathcal{B})$ in $H\in\{G,T\}$}\\[0.5em]
+\textbf{Counting $|\mathcal{F}|$:}\\[0.2em]
+Every $(r,\mathcal{B})\in\mathcal{F}$ has $\ell\le |U|\le n-1$ blocks, so it is specified by picking $r\in V$ ($n$ choices) and assigning each $v\in V\setminus\{r\}$ a label in $\{0,1,\dots,n-1\}$ ($0$ for $v\notin U$, or its block index $j\in[\ell]$):\\[0.3em]
+$\displaystyle |\mathcal{F}| \le n \cdot n^{n-1} = n^n = 2^{n\log_2 n}$
+\hfill{\footnotesize Overcounting block permutations only increases the upper bound}\\[0.5em]
+\textbf{Single pair $(r,\mathcal{B})\in\mathcal{F}$:}\\[0.2em]
+Sample $\mathcal{L}=(T^{(1)},\dots,T^{(m)})$ independently from $\mathcal{S}(G)$ ($T^{(i)}\overset{\mathrm{iid}}{\sim}\mathcal{D}_G$). Since $w_G^\star(r,\mathcal{B})>0$ ($U\ne\emptyset$, $w>0$), the same expected-stretch \eqreflink{3}{3}, Markov, and minimum-trick argument as in Solution 2 yields:\\[0.3em]
+$\displaystyle \Pr_{\mathcal{L}}\!\left[\min_{T\in\mathcal{L}} w_T^\star(r,\mathcal{B}) > 2\alpha\,w_G^\star(r,\mathcal{B})\right] \le 2^{-m}$
+\hfill{\footnotesize Same Markov + minimum trick as Solution 2}\\[0.5em]
+\textbf{Union bound over all $(r,\mathcal{B})\in\mathcal{F}$:}\\[0.2em]
+$\displaystyle \Pr_{\mathcal{L}}\!\left[\exists\,(r,\mathcal{B})\in\mathcal{F}\colon\ \min_{T\in\mathcal{L}} w_T^\star(r,\mathcal{B}) > 2\alpha\,w_G^\star(r,\mathcal{B})\right]
+\le \sum_{(r,\mathcal{B})\in\mathcal{F}} \Pr_{\mathcal{L}}\!\left[\min_{T\in\mathcal{L}} w_T^\star(r,\mathcal{B}) > 2\alpha\,w_G^\star(r,\mathcal{B})\right]$
+\hfill{\footnotesize Union bound}\\[0.4em]
+$\displaystyle \le |\mathcal{F}|\cdot 2^{-m} \le \frac{n^n}{2^m} = 2^{n\log_2 n - m}$
+\hfill{\footnotesize $|\mathcal{F}|\le n^n$}\\[0.4em]
+$\displaystyle 2^{n\log_2 n - m} \le \delta \iff m \ge n\log_2 n + \log_2(1/\delta)$
+\hfill{\footnotesize Choose $m := \lceil n\log_2 n + \log_2(1/\delta)\rceil \in O(n\log n + \log(1/\delta))$}\\[0.4em]
+$\displaystyle \implies \Pr_{\mathcal{L}}\!\left[\forall\,(r,\mathcal{B})\in\mathcal{F}\colon\ \min_{T\in\mathcal{L}} w_T^\star(r,\mathcal{B}) \le 2\alpha\,w_G^\star(r,\mathcal{B})\right] \ge 1-\delta$
+\hfill{\footnotesize Complement}\quad\eqtag{4}{4}\\[0.5em]
+\textbf{Simultaneous guarantee for every request $Q=(r,U,a,b)$:}\\[0.2em]
+Condition on the event in \eqreflink{4}{4}. Case distinction on $U$
+\begin{list}{}{\leftmargin=1em\rightmargin=1em\topsep=3pt\parsep=0pt}
+\item[]
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U = \emptyset$}\\[0.3em]
+$\displaystyle \min_{T\in\mathcal{L}} \OPT_T(Q) = 0 = 2\alpha\,\OPT_G(Q)$
+\hfill{\footnotesize Empty trip set}
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}\par\smallskip
+\noindent\textbf{$U \ne \emptyset$}\\[0.3em]
+Let $\mathcal{B}^\star$ be the block partition of an optimal solution for $Q$ in $G$, so $(r,\mathcal{B}^\star)\in\mathcal{F}$ and $\OPT_G(Q) = w_G^\star(r,\mathcal{B}^\star)$.\\[0.3em]
+By \eqreflink{4}{4}, $\exists\,T^\star\in\mathcal{L}$ with $w_{T^\star}^\star(r,\mathcal{B}^\star) \le 2\alpha\,w_G^\star(r,\mathcal{B}^\star)$. Since $\mathcal{B}^\star$ satisfies the capacity constraints of $Q$, any walks achieving $w_{T^\star}^\star(r,\mathcal{B}^\star)$ are feasible for $Q$ on $T^\star$:\\[0.3em]
+$\displaystyle \min_{T\in\mathcal{L}} \OPT_T(Q) \le \OPT_{T^\star}(Q) \le w_{T^\star}^\star(r,\mathcal{B}^\star) \le 2\alpha\,w_G^\star(r,\mathcal{B}^\star) = 2\alpha\,\OPT_G(Q)$
+
+\smallskip
+\noindent\rule{\linewidth}{0.4pt}
+\end{list}
+
+\smallskip
+\noindent
+$\displaystyle \implies \Pr_{\mathcal{L}}\!\left[\forall\,Q\colon\ \min_{T\in\mathcal{L}} \OPT_T(Q) \le 2\alpha\,\OPT_G(Q)\right] \ge 1-\delta$
+\hfill{\footnotesize By \eqreflink{4}{4}}\quad$\square$
+
+\end{document}

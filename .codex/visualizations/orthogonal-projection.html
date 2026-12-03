@@ -1,0 +1,27 @@
+<svg id="sales-orthogonal-projection" viewBox="0 0 390 220"
+     role="img" aria-label="Vectors f, g and f sub p share an origin. The projection f sub p lies along g, directly below f. The dashed segment f minus f sub p meets the line at a right angle."
+     style="display:block;width:100%;max-width:530px;height:auto;margin-inline:auto;color:var(--foreground)">
+  <defs>
+    <marker id="sales-projection-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <line x1="20" y1="168" x2="370" y2="168" stroke="currentColor" opacity=".4"/>
+  <g fill="none" stroke-linecap="round" marker-end="url(#sales-projection-arrow)">
+    <path d="M52 168 L261 168" stroke="var(--viz-series-1,var(--chart-1,currentColor))" stroke-width="2.6"/>
+    <path d="M52 168 L149 168" stroke="currentColor" stroke-width="4"/>
+    <path d="M52 168 L261 48" stroke="var(--viz-series-2,var(--chart-2,currentColor))" stroke-width="2.6"/>
+  </g>
+  <path d="M261 168 V48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <path d="M246 168 V153 H261" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="52" cy="168" r="3.2" fill="currentColor"/>
+  <g fill="currentColor" font-family="serif" font-size="19">
+    <text x="47" y="194">0</text>
+    <text x="145" y="195" font-style="italic">g</text>
+    <text x="257" y="195" font-style="italic">fₚ</text>
+    <text x="270" y="52" font-style="italic">f</text>
+    <text x="273" y="111" font-style="italic">f − fₚ</text>
+    <text x="286" y="155">span(g)</text>
+  </g>
+</svg>
